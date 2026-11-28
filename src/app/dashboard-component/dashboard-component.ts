@@ -3,6 +3,7 @@ import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AcervoApiService, ApiCategoria, ApiItem } from '../services/acervo-api.service';
 
 interface UsuarioLogado {
   usuario: string;
@@ -43,6 +44,10 @@ export class DashboardComponent implements OnInit {
   dataAtual = new Date();
 
   itens: ItemAcervo[] = [];
+  categorias: ApiCategoria[] = [];
+  exposicoesAtivas = 0;
+  erroApi = '';
+  carregando = false;
 
   mostrarFormulario = false;
 
@@ -50,6 +55,7 @@ export class DashboardComponent implements OnInit {
 
   constructor(
     private router: Router,
+    private api: AcervoApiService,
     @Inject(PLATFORM_ID) private platformId: object
   ) {}
 
@@ -79,10 +85,42 @@ export class DashboardComponent implements OnInit {
       return;
     }
 
-    const itensSalvos = sessionStorage.getItem('itensAcervo');
-    if (itensSalvos) {
-      this.itens = JSON.parse(itensSalvos);
+    void this.carregarAcervo();
+  }
+
+  private async carregarAcervo(): Promise<void> {
+    this.carregando = true;
+    this.erroApi = '';
+    try {
+      const [itens, categorias, atividades, relacoes] = await Promise.all([
+        this.api.listarItens(), this.api.listarCategorias(),
+        this.api.listarAtividades(), this.api.listarAtividadesItem()
+      ]);
+      this.categorias = categorias;
+      const atividadesAtivas = new Set(atividades.filter(a => a.status === 'Em andamento').map(a => a.id_atividade));
+      this.exposicoesAtivas = atividades.filter(a =>
+        a.tipo_atividade?.toLowerCase() === 'exposição' && a.status === 'Em andamento'
+      ).length;
+      const itensFora = new Set(relacoes.filter(r => atividadesAtivas.has(r.id_atividade)).map(r => r.id_item));
+      this.itens = itens.map((item: ApiItem) => ({
+        id: item.id_item,
+        nome: item.titulo,
+        categoria: categorias.find(c => c.id_categoria === item.id_categoria)?.nome ?? 'Sem categoria',
+        localizacao: item.descricao?.match(/\[Localização\]: ([^\n]*)/)?.[1] ?? 'Não informada',
+        situacao: itensFora.has(item.id_item) ? 'Fora do museu' : 'No museu',
+        conservacao: item.estado_conservacao ?? 'Bom',
+        descricao: item.descricao?.replace(/^\[Localização\]: [^\n]*\n?/, '') ?? ''
+      }));
+    } catch (erro) {
+      this.erroApi = this.mensagemErro(erro);
+    } finally {
+      this.carregando = false;
     }
+  }
+
+  private mensagemErro(erro: unknown): string {
+    const httpErro = erro as { error?: { erro?: string; mensagem?: string }; message?: string };
+    return httpErro.error?.erro ?? httpErro.error?.mensagem ?? httpErro.message ?? 'Não foi possível conectar à API.';
   }
 
   get saudacao(): string {
@@ -139,13 +177,7 @@ export class DashboardComponent implements OnInit {
   }
 
   get totalExposicoes(): number {
-    return 0;
-  }
-
-  private salvarItens(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.setItem('itensAcervo', JSON.stringify(this.itens));
-    }
+    return this.exposicoesAtivas;
   }
 
   // Abre o popup de cadastro
@@ -161,7 +193,7 @@ export class DashboardComponent implements OnInit {
   }
 
   // Salva o novo item
-  adicionarItem(): void {
+  async adicionarItem(): Promise<void> {
     const nome = this.novoItem.nome.trim();
     const categoria = this.novoItem.categoria.trim();
     const localizacao = this.novoItem.localizacao.trim();
@@ -170,27 +202,38 @@ export class DashboardComponent implements OnInit {
       return;
     }
 
-    const item: ItemAcervo = {
-      ...this.novoItem,
-      id: Date.now(),
-      nome,
-      categoria,
-      localizacao,
-      descricao: this.novoItem.descricao.trim()
-    };
-
-    this.itens = [...this.itens, item];
-    this.salvarItens();
-
-    this.cancelarCadastro();
+    const categoriaApi = this.categorias.find(c => c.nome === categoria);
+    if (!categoriaApi) {
+      this.erroApi = 'A categoria selecionada não existe na API. Cadastre-a primeiro.';
+      return;
+    }
+    this.erroApi = '';
+    try {
+      await this.api.criarItem({
+        id_categoria: categoriaApi.id_categoria,
+        titulo: nome,
+        descricao: `[Localização]: ${localizacao}\n${this.novoItem.descricao.trim()}`,
+        estado_conservacao: this.novoItem.conservacao,
+        // A validação atual da API exige estes campos, embora o banco não os persista.
+        ano_publicacao: new Date().getFullYear(),
+        quantidade: 1
+      });
+      await this.carregarAcervo();
+      this.cancelarCadastro();
+    } catch (erro) {
+      this.erroApi = this.mensagemErro(erro);
+    }
   }
 
   // Remove um item
-  removerItem(id: number): void {
-    this.itens = this.itens.filter(
-      item => item.id !== id
-    );
-    this.salvarItens();
+  async removerItem(id: number): Promise<void> {
+    this.erroApi = '';
+    try {
+      await this.api.removerItem(id);
+      this.itens = this.itens.filter(item => item.id !== id);
+    } catch (erro) {
+      this.erroApi = this.mensagemErro(erro);
+    }
   }
 
   // Altera a situação do item
@@ -198,10 +241,7 @@ export class DashboardComponent implements OnInit {
     id: number,
     situacao: 'No museu' | 'Fora do museu'
   ): void {
-    this.itens = this.itens.map(item =>
-      item.id === id ? { ...item, situacao } : item
-    );
-    this.salvarItens();
+    // A API não possui endpoint/campo para alterar a localização física do item.
   }
 
   // Encerra a sessão

@@ -1,4 +1,4 @@
-
+﻿
 <div class="pagina-movimentacoes">
 
   <!-- MENU SUPERIOR -->
@@ -11,31 +11,33 @@
         </span>
 
         <span>
-          <strong>Museu da Música</strong>
-          <small>GESTÃO DE ACERVO</small>
+          <strong>Museu da MÃºsica</strong>
+          <small>GESTÃƒO DE ACERVO</small>
         </span>
       </a>
 
       <nav class="menu-principal">
         <a routerLink="/dashboard" class="nav-link">
-          Visão geral
+          VisÃ£o geral
         </a>
 
-        <a routerLink="/dashboard" class="nav-link">
+        <a routerLink="/acervo" class="nav-link">
           Acervo
         </a>
 
         <a routerLink="/movimentacoes" class="nav-link ativo">
-          Movimentações
+          MovimentaÃ§Ãµes
         </a>
 
-        <a href="#" class="nav-link" (click)="$event.preventDefault()">
-          Exposições
+        <a routerLink="/exposicoes" class="nav-link">
+          ExposiÃ§Ãµes
         </a>
 
-        <a href="#" class="nav-link" (click)="$event.preventDefault()">
-          Relatórios
+        <a routerLink="/responsaveis" class="nav-link">
+          ResponsÃ¡veis
         </a>
+              <a routerLink="/atividades" class="nav-link">Atividades</a>
+        <a routerLink="/cadastros" class="nav-link">Cadastros</a>
       </nav>
 
       <div class="usuario-menu">
@@ -61,15 +63,18 @@
     </div>
   </header>
 
-  <!-- CONTEÚDO -->
+  <!-- CONTEÃšDO -->
   <main class="conteudo">
+
+    <div class="alert alert-danger" *ngIf="erroApi">{{ erroApi }}</div>
+    <div class="alert alert-info" *ngIf="carregando">Carregando dados da API...</div>
 
     <section class="titulo-pagina">
       <div>
         <span class="subtitulo">CONTROLE DO ACERVO</span>
-        <h1>Movimentações</h1>
+        <h1>MovimentaÃ§Ãµes</h1>
         <p>
-          Gerencie as saídas, transferências e retornos das peças do museu.
+          Gerencie as saÃ­das, transferÃªncias e retornos das peÃ§as do museu.
         </p>
       </div>
 
@@ -79,7 +84,7 @@
         (click)="abrirFormulario()"
       >
         <i class="bi bi-plus-lg"></i>
-        Nova movimentação
+        Nova movimentaÃ§Ã£o
       </button>
     </section>
 
@@ -91,7 +96,7 @@
           <i class="bi bi-arrow-left-right"></i>
         </div>
         <div>
-          <span>Total de movimentações</span>
+          <span>Total de movimentaÃ§Ãµes</span>
           <strong>{{ totalMovimentacoes }}</strong>
         </div>
       </article>
@@ -101,7 +106,7 @@
           <i class="bi bi-box-arrow-up-right"></i>
         </div>
         <div>
-          <span>Saídas registradas</span>
+          <span>SaÃ­das registradas</span>
           <strong>{{ totalSaidas }}</strong>
         </div>
       </article>
@@ -121,20 +126,20 @@
           <i class="bi bi-check-circle"></i>
         </div>
         <div>
-          <span>Concluídas</span>
+          <span>ConcluÃ­das</span>
           <strong>{{ totalConcluidas }}</strong>
         </div>
       </article>
 
     </section>
 
-    <!-- HISTÓRICO -->
+    <!-- HISTÃ“RICO -->
     <section class="historico-card">
 
       <div class="historico-cabecalho">
         <div>
-          <h2>Histórico de movimentações</h2>
-          <p>Acompanhe os registros de saída e retorno das peças.</p>
+          <h2>HistÃ³rico de movimentaÃ§Ãµes</h2>
+          <p>Acompanhe os registros de saÃ­da e retorno das peÃ§as.</p>
         </div>
       </div>
 
@@ -147,7 +152,7 @@
           <input
             type="text"
             [(ngModel)]="pesquisa"
-            placeholder="Pesquisar código, peça, destino ou responsável..."
+            placeholder="Pesquisar cÃ³digo, peÃ§a, destino ou responsÃ¡vel..."
           >
         </div>
 
@@ -156,10 +161,10 @@
           [(ngModel)]="filtroTipo"
         >
           <option value="Todos">Todos os tipos</option>
-          <option value="Exposição">Exposição</option>
-          <option value="Empréstimo">Empréstimo</option>
-          <option value="Restauração">Restauração</option>
-          <option value="Manutenção">Manutenção</option>
+          <option value="ExposiÃ§Ã£o">ExposiÃ§Ã£o</option>
+          <option value="EmprÃ©stimo">EmprÃ©stimo</option>
+          <option value="RestauraÃ§Ã£o">RestauraÃ§Ã£o</option>
+          <option value="ManutenÃ§Ã£o">ManutenÃ§Ã£o</option>
           <option value="Outro">Outro</option>
         </select>
 
@@ -167,9 +172,11 @@
           class="form-select filtro-select"
           [(ngModel)]="filtroSituacao"
         >
-          <option value="Todas">Todas as situações</option>
+          <option value="Todas">Todas as situaÃ§Ãµes</option>
           <option value="Em andamento">Em andamento</option>
-          <option value="Concluída">Concluída</option>
+          <option value="ConcluÃ­da">ConcluÃ­da</option>
+          <option value="Planejada">Planejada</option>
+          <option value="Cancelada">Cancelada</option>
         </select>
 
       </div>
@@ -181,13 +188,13 @@
 
           <thead>
             <tr>
-              <th>CÓDIGO</th>
-              <th>MOVIMENTAÇÃO</th>
+              <th>CÃ“DIGO</th>
+              <th>MOVIMENTAÃ‡ÃƒO</th>
               <th>DESTINO</th>
-              <th>RESPONSÁVEL</th>
-              <th>SAÍDA</th>
+              <th>RESPONSÃVEL</th>
+              <th>SAÃDA</th>
               <th>RETORNO PREVISTO</th>
-              <th>SITUAÇÃO</th>
+              <th>SITUAÃ‡ÃƒO</th>
               <th></th>
             </tr>
           </thead>
@@ -204,7 +211,7 @@
                 <strong>{{ mov.tipo }}</strong>
                 <small class="texto-secundario">
                   {{ mov.itens.length }}
-                  {{ mov.itens.length === 1 ? 'peça' : 'peças' }}
+                  {{ mov.itens.length === 1 ? 'peÃ§a' : 'peÃ§as' }}
                 </small>
               </td>
 
@@ -218,7 +225,7 @@
                 <span *ngIf="mov.dataRetornoPrevista">
                   {{ mov.dataRetornoPrevista | date:'dd/MM/yyyy':'':'pt-BR' }}
                 </span>
-                <span *ngIf="!mov.dataRetornoPrevista">Não definida</span>
+                <span *ngIf="!mov.dataRetornoPrevista">NÃ£o definida</span>
               </td>
 
               <td>
@@ -256,10 +263,10 @@
               <td colspan="8">
                 <div class="estado-vazio">
                   <i class="bi bi-arrow-left-right"></i>
-                  <h3>Nenhuma movimentação encontrada</h3>
+                  <h3>Nenhuma movimentaÃ§Ã£o encontrada</h3>
                   <p>
-                    Não há registros para os filtros selecionados.
-                    Comece registrando uma nova movimentação.
+                    NÃ£o hÃ¡ registros para os filtros selecionados.
+                    Comece registrando uma nova movimentaÃ§Ã£o.
                   </p>
 
                   <button
@@ -268,7 +275,7 @@
                     (click)="abrirFormulario()"
                   >
                     <i class="bi bi-plus-lg"></i>
-                    Registrar movimentação
+                    Registrar movimentaÃ§Ã£o
                   </button>
                 </div>
               </td>
@@ -283,7 +290,7 @@
 
   </main>
 
-  <!-- POPUP DE NOVA MOVIMENTAÇÃO -->
+  <!-- POPUP DE NOVA MOVIMENTAÃ‡ÃƒO -->
   <div
     class="modal-overlay"
     *ngIf="mostrarFormulario"
@@ -301,8 +308,8 @@
       <header class="modal-header">
         <div>
           <span class="modal-etiqueta">CONTROLE DO ACERVO</span>
-          <h2 id="tituloModal">Nova movimentação</h2>
-          <p>Informe os dados e selecione as peças que serão movimentadas.</p>
+          <h2 id="tituloModal">Nova movimentaÃ§Ã£o</h2>
+          <p>Informe os dados e selecione as peÃ§as que serÃ£o movimentadas.</p>
         </div>
 
         <button
@@ -317,12 +324,12 @@
       <form #formMovimentacao="ngForm"
         (ngSubmit)="adicionarMovimentacao()">
 
-        <h3 class="secao-formulario">Informações da movimentação</h3>
+        <h3 class="secao-formulario">InformaÃ§Ãµes da movimentaÃ§Ã£o</h3>
 
         <div class="row g-3">
 
           <div class="col-md-6">
-            <label class="form-label">Tipo de movimentação *</label>
+            <label class="form-label">Tipo de movimentaÃ§Ã£o *</label>
 
             <select
               class="form-select"
@@ -331,10 +338,10 @@
               required
             >
               <option value="" disabled>Selecione</option>
-              <option value="Exposição">Exposição</option>
-              <option value="Empréstimo">Empréstimo</option>
-              <option value="Restauração">Restauração</option>
-              <option value="Manutenção">Manutenção</option>
+              <option value="ExposiÃ§Ã£o">ExposiÃ§Ã£o</option>
+              <option value="EmprÃ©stimo">EmprÃ©stimo</option>
+              <option value="RestauraÃ§Ã£o">RestauraÃ§Ã£o</option>
+              <option value="ManutenÃ§Ã£o">ManutenÃ§Ã£o</option>
               <option value="Outro">Outro</option>
             </select>
           </div>
@@ -342,31 +349,27 @@
           <div class="col-md-6">
             <label class="form-label">Destino *</label>
 
-            <input
-              type="text"
-              class="form-control"
-              name="destino"
-              [(ngModel)]="novaMovimentacao.destino"
-              placeholder="Ex.: Museu parceiro"
-              required
-            >
+            <select class="form-select" name="destinoId" [(ngModel)]="novaMovimentacao.destinoId" required>
+              <option [ngValue]="0" disabled>Selecione um destino cadastrado</option>
+              <option *ngFor="let destino of destinos" [ngValue]="destino.id_destino">{{ destino.nome_local }}</option>
+            </select>
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Responsável *</label>
+            <label class="form-label">ResponsÃ¡vel *</label>
 
             <input
               type="text"
               class="form-control"
               name="responsavel"
               [(ngModel)]="novaMovimentacao.responsavel"
-              placeholder="Nome do responsável"
+              placeholder="Nome do responsÃ¡vel"
               required
             >
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Data de saída *</label>
+            <label class="form-label">Data de saÃ­da *</label>
 
             <input
               type="date"
@@ -390,14 +393,14 @@
           </div>
 
           <div class="col-12">
-            <label class="form-label">Observações</label>
+            <label class="form-label">ObservaÃ§Ãµes</label>
 
             <textarea
               class="form-control"
               rows="2"
               name="observacao"
               [(ngModel)]="novaMovimentacao.observacao"
-              placeholder="Informações adicionais..."
+              placeholder="InformaÃ§Ãµes adicionais..."
             ></textarea>
           </div>
 
@@ -407,8 +410,8 @@
 
         <div class="selecao-cabecalho">
           <div>
-            <h3 class="secao-formulario">Peças da movimentação *</h3>
-            <p>Selecione as peças disponíveis no museu.</p>
+            <h3 class="secao-formulario">PeÃ§as da movimentaÃ§Ã£o *</h3>
+            <p>Selecione as peÃ§as disponÃ­veis no museu.</p>
           </div>
 
           <span class="contador-selecao">
@@ -439,7 +442,7 @@
               <span class="item-dados">
                 <strong>{{ item.nome }}</strong>
                 <small>
-                  {{ item.categoria }} · {{ item.localizacao }}
+                  {{ item.categoria }} Â· {{ item.localizacao }}
                 </small>
               </span>
 
@@ -450,7 +453,7 @@
               *ngIf="itemSelecionado(item.id)"
             >
               <label [for]="'estado-' + item.id">
-                Estado na saída
+                Estado na saÃ­da
               </label>
 
               <select
@@ -476,9 +479,9 @@
             *ngIf="itensDisponiveis.length === 0"
           >
             <i class="bi bi-inbox"></i>
-            <p>Não existem peças disponíveis para movimentação.</p>
+            <p>NÃ£o existem peÃ§as disponÃ­veis para movimentaÃ§Ã£o.</p>
             <small>
-              Cadastre peças no acervo antes de registrar uma saída.
+              Cadastre peÃ§as no acervo antes de registrar uma saÃ­da.
             </small>
           </div>
 
@@ -502,7 +505,7 @@
             "
           >
             <i class="bi bi-check2 me-2"></i>
-            Registrar movimentação
+            Registrar movimentaÃ§Ã£o
           </button>
         </footer>
 
@@ -528,10 +531,10 @@
 
       <header class="modal-header">
         <div>
-          <span class="modal-etiqueta">FINALIZAÇÃO</span>
+          <span class="modal-etiqueta">FINALIZAÃ‡ÃƒO</span>
           <h2>Registrar retorno</h2>
           <p>
-            {{ movimentacaoSelecionada.codigo }} ·
+            {{ movimentacaoSelecionada.codigo }} Â·
             {{ movimentacaoSelecionada.destino }}
           </p>
         </div>
@@ -546,7 +549,7 @@
       </header>
 
       <p class="texto-retorno">
-        Confira a condição das peças no retorno.
+        Confira a condiÃ§Ã£o das peÃ§as no retorno.
       </p>
 
       <div
@@ -555,7 +558,7 @@
       >
         <div>
           <strong>{{ item.nomeItem }}</strong>
-          <small>Estado na saída: {{ item.estadoNaSaida }}</small>
+          <small>Estado na saÃ­da: {{ item.estadoNaSaida }}</small>
         </div>
 
         <select
