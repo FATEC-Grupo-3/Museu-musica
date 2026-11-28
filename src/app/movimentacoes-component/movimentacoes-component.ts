@@ -1,3 +1,4 @@
+import { sessaoGet, sessaoSet, sessaoRemove } from '../ssr-safe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,12 +34,12 @@ export class MovimentacoesComponent implements OnInit {
   constructor(private router: Router, private api: AcervoApiService) {}
 
   ngOnInit(): void {
-    const dados = sessionStorage.getItem('usuarioLogado');
+    const dados = sessaoGet('usuarioLogado');
     if (!dados) { this.router.navigate(['/login']); return; }
     try {
       const usuario = JSON.parse(dados);
       this.usuario = { nome: usuario.nome ?? 'Usuário', cargo: usuario.cargo ?? '' };
-    } catch { sessionStorage.removeItem('usuarioLogado'); this.router.navigate(['/login']); return; }
+    } catch { sessaoRemove('usuarioLogado'); this.router.navigate(['/login']); return; }
     void this.carregarDados();
   }
 
@@ -96,7 +97,7 @@ export class MovimentacoesComponent implements OnInit {
     };
   }
 
-  sair(): void { sessionStorage.removeItem('usuarioLogado'); this.router.navigate(['/login']); }
+  sair(): void { sessaoRemove('usuarioLogado'); this.router.navigate(['/login']); }
   get totalMovimentacoes(): number { return this.movimentacoes.length; }
   get totalSaidas(): number { return this.movimentacoes.length; }
   get totalEmAndamento(): number { return this.movimentacoes.filter(m => m.situacao === 'Em andamento').length; }

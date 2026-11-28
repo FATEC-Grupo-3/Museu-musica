@@ -1,3 +1,4 @@
+import { sessaoGet, sessaoSet, sessaoRemove } from '../ssr-safe';
 import { Component, Inject, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -43,7 +44,7 @@ export class AtividadesComponent implements OnInit {
     @Inject(PLATFORM_ID) private platformId: object) {}
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    const sessao = sessionStorage.getItem('usuarioLogado'); if (!sessao) { this.router.navigate(['/login']); return; }
+    const sessao = sessaoGet('usuarioLogado'); if (!sessao) { this.router.navigate(['/login']); return; }
     try { const u = JSON.parse(sessao); this.usuario = { nome: u.nome ?? 'Usuário', cargo: u.cargo ?? '' }; }
     catch { this.router.navigate(['/login']); return; }
     void this.carregar();
@@ -118,5 +119,5 @@ export class AtividadesComponent implements OnInit {
     } catch (error) { this.erro = this.erroTexto(error); }
   }
   private hoje(): string { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-  sair(): void { sessionStorage.removeItem('usuarioLogado'); this.router.navigate(['/login']); }
+  sair(): void { sessaoRemove('usuarioLogado'); this.router.navigate(['/login']); }
 }

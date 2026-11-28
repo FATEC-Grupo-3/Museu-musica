@@ -1,3 +1,4 @@
+import { sessaoGet, sessaoSet, sessaoRemove } from '../ssr-safe';
 import { Component, Inject, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -41,7 +42,7 @@ export class CadastrosComponent implements OnInit {
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    const sessao = sessionStorage.getItem('usuarioLogado');
+    const sessao = sessaoGet('usuarioLogado');
     if (!sessao) { this.router.navigate(['/login']); return; }
     try { const u = JSON.parse(sessao); this.usuario = { nome: u.nome ?? 'Usuário', cargo: u.cargo ?? '' }; }
     catch { this.router.navigate(['/login']); return; }
@@ -135,5 +136,5 @@ export class CadastrosComponent implements OnInit {
     } catch (error) { this.erro = this.erroTexto(error); }
   }
   encerrarLocalizacao(l: ApiLocalizacao): void { this.aba = 'localizacoes'; this.editarLocalizacao(l); this.localizacaoForm.patchValue({ data_fim: this.hoje() }); }
-  sair(): void { sessionStorage.removeItem('usuarioLogado'); this.router.navigate(['/login']); }
+  sair(): void { sessaoRemove('usuarioLogado'); this.router.navigate(['/login']); }
 }

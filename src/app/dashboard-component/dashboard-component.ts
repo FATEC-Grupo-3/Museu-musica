@@ -1,3 +1,4 @@
+import { sessaoGet, sessaoSet, sessaoRemove } from '../ssr-safe';
 
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
@@ -64,7 +65,7 @@ export class DashboardComponent implements OnInit {
       return;
     }
 
-    const dados = sessionStorage.getItem('usuarioLogado');
+    const dados = sessaoGet('usuarioLogado');
 
     if (!dados) {
       this.router.navigate(['/login']);
@@ -80,7 +81,7 @@ export class DashboardComponent implements OnInit {
         cargo: usuarioLogado.cargo ?? ''
       };
     } catch {
-      sessionStorage.removeItem('usuarioLogado');
+      sessaoRemove('usuarioLogado');
       this.router.navigate(['/login']);
       return;
     }
@@ -247,7 +248,7 @@ export class DashboardComponent implements OnInit {
   // Encerra a sessão
   sair(): void {
     if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.removeItem('usuarioLogado');
+      sessaoRemove('usuarioLogado');
     }
 
     this.router.navigate(['/login']);
