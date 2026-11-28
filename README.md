@@ -1,59 +1,54 @@
-# Museumusica
+# PI II — Sistema de Gerenciamento de Entrada e Saída de Acervos
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.29.
+Projeto Integrador II / Banco de Dados I — **FATEC Itu** (2º semestre 2026).
 
-## Development server
+## 📋 Backlog (metodologia ágil — épicos e histórias de usuário)
 
-To start a local development server, run:
+### Estrutura do quadro (GitHub Projects — Kanban)
 
-```bash
-ng serve
-```
+| Coluna | Função |
+|---|---|
+| **Backlog** | Funcionalidades planejadas (não priorizadas) |
+| **To Do** | Priorizadas para a sprint atual |
+| **In Progress** | Em desenvolvimento |
+| **Code Review / Testes** | Validação do banco de dados e regras de negócio |
+| **Done** | Concluídas e validadas |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Épicos (do documento oficial)
 
-## Code scaffolding
+| Épico | Escopo | Issues |
+|---|---|---|
+| **E1** Modelagem do banco | 6 tabelas + PKs/FKs + tipos do dicionário | #8–#13 |
+| **E2** Cadastros base | CRUD Categoria, Item_Acervo, Responsavel, Destino | #14–#17 |
+| **E3** Movimentações | abrir exposição → vincular itens c/ laudo → registrar retorno | #18–#20 |
+| **E4** Consultas/relatórios | histórico, itens fora, atrasadas, laudo saída×retorno | #21–#24 |
+| **E5** Integridade | constraints, CHECKs, política de FKs | #25–#26 |
+| **E6** Documentação | DER, dicionário, scripts SQL | #27–#29 |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+**Entidades:** Destino · Exposicao · Responsavel · Item_Acervo · Categoria · Item_Exposicao (associativa)
 
-```bash
-ng generate component component-name
-```
+**Board:** https://github.com/users/Bcramattos/projects/2
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Convenções
+- **Histórias de usuário:** `Como <papel>, quero <ação>, para <benefício>`
+- **Tarefas técnicas:** prefixo `[DB]`, `[SQL]`, `[DOC]`
+- **Issue labels:** `epic:E1..E6`, `priority:P0..P3`, `sprint:S1..`
 
-```bash
-ng generate --help
-```
+## 👥 Equipe
+Grupo 3 — FATEC Itu · 2º semestre 2026.
 
-## Building
 
-To build the project run:
+---
 
-```bash
-ng build
-```
+## 🗂️ GitHub Project (Kanban)
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+> O Project V2 ("PI II — Backlog Acervos") é criado/ativado via interface (1 clique):
+> **Repos → pi2-sistema-acervos → Projects → New project → Import/Board** com as colunas:
+> `Backlog` · `To Do` · `In Progress` · `Code Review / Testes` · `Done`
+> *(API de Projects exige token com permissão `projects:rw` — o token atual não a tem.)*
 
-## Running unit tests
+## 🏷️ Labels criadas
+`epic:E1..E6` · `priority:P0..P3` · `sprint:S1..S3`
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## 📥 Issues
+As histórias de usuário são gerenciadas como **Issues** (uma por história), com labels de épico/prioridade/sprint. A issue **#1** é o modelo de formatação.
