@@ -1,7 +1,7 @@
-
+﻿
 <div class="dashboard">
 
-  <!-- CABEÇALHO -->
+  <!-- CABEÃ‡ALHO -->
   <header class="topbar">
     <div class="container-fluid px-4 px-xl-5">
       <div class="topbar-content">
@@ -9,17 +9,21 @@
         <div class="brand">
           <div class="brand-symbol">M</div>
           <div>
-            <span class="brand-name">Museu da Música</span>
-            <span class="brand-system">GESTÃO DE ACERVO</span>
+            <span class="brand-name">Museu da MÃºsica</span>
+            <span class="brand-system">GESTÃƒO DE ACERVO</span>
           </div>
         </div>
 
         <nav class="main-nav">
-          <a class="nav-link active" routerLink="/dashboard">Visão geral</a>
-          <a class="nav-link" href="#acervo">Acervo</a>
-          <a class="nav-link" href="#movimentacoes">Movimentações</a>
-          <a class="nav-link" href="#exposicoes">Exposições</a>
-          <a class="nav-link" href="#relatorios">Relatórios</a>
+          <a class="nav-link active" routerLink="/dashboard">VisÃ£o geral</a>
+          <a class="nav-link" routerLink="/acervo">Acervo</a>
+          <a routerLink="/movimentacoes" class="nav-link">
+  MovimentaÃ§Ãµes
+</a>
+          <a class="nav-link" routerLink="/exposicoes">ExposiÃ§Ãµes</a>
+          <a class="nav-link" routerLink="/responsaveis">Responsáveis</a>
+          <a class="nav-link" routerLink="/atividades">Atividades</a>
+          <a class="nav-link" routerLink="/cadastros">Cadastros</a>
         </nav>
 
         <div class="header-actions">
@@ -41,7 +45,10 @@
 
   <main class="container-fluid px-4 px-xl-5">
 
-    <!-- APRESENTAÇÃO -->
+    <div class="alert alert-danger mt-3" *ngIf="erroApi">{{ erroApi }}</div>
+    <div class="alert alert-info mt-3" *ngIf="carregando">Carregando acervo da API...</div>
+
+    <!-- APRESENTAÃ‡ÃƒO -->
     <section class="hero-section">
       <div class="hero-copy">
         <span class="eyebrow">
@@ -50,13 +57,13 @@
         </span>
 
         <h1>
-          Visão geral do<br>
+          VisÃ£o geral do<br>
           <span>acervo</span>
         </h1>
 
         <p>
-          Acompanhe o patrimônio, as movimentações e a
-          localização das peças do Museu da Música.
+          Acompanhe o patrimÃ´nio, as movimentaÃ§Ãµes e a
+          localizaÃ§Ã£o das peÃ§as do Museu da MÃºsica.
         </p>
 
         <p class="hero-greeting">
@@ -67,31 +74,31 @@
       <div class="hero-date">
         <span>{{ dataAtual | date:'EEEE':'':'pt-BR' | uppercase }}</span>
         <strong>{{ dataAtual | date:'dd' }}</strong>
-        <span>{{ dataAtual | date:'MMMM':'':'pt-BR' | uppercase }} · {{ dataAtual | date:'yyyy' }}</span>
+        <span>{{ dataAtual | date:'MMMM':'':'pt-BR' | uppercase }} Â· {{ dataAtual | date:'yyyy' }}</span>
       </div>
     </section>
 
-    <!-- INDICADORES DINÂMICOS -->
+    <!-- INDICADORES DINÃ‚MICOS -->
     <section class="metrics-grid" id="acervo">
 
       <article class="metric-card metric-main">
         <div class="metric-top">
           <span class="metric-label">ACERVO TOTAL</span>
-          <span class="metric-icon">♫</span>
+          <span class="metric-icon">â™«</span>
         </div>
 
         <div class="metric-number">{{ totalAcervo }}</div>
 
         <div class="metric-bottom">
           <span class="gold-dot"></span>
-          Peças cadastradas
+          PeÃ§as cadastradas
         </div>
       </article>
 
       <article class="metric-card">
         <div class="metric-top">
           <span class="metric-label">NO MUSEU</span>
-          <span class="metric-icon blue">⌂</span>
+          <span class="metric-icon blue">âŒ‚</span>
         </div>
 
         <div class="metric-number">{{ totalNoMuseu }}</div>
@@ -104,26 +111,26 @@
       <article class="metric-card metric-gold">
         <div class="metric-top">
           <span class="metric-label">FORA DO MUSEU</span>
-          <span class="metric-icon">↗</span>
+          <span class="metric-icon">â†—</span>
         </div>
 
         <div class="metric-number">{{ totalForaMuseu }}</div>
 
         <div class="metric-bottom">
-          {{ percentualForaMuseu }}% em movimentação
+          {{ percentualForaMuseu }}% em movimentaÃ§Ã£o
         </div>
       </article>
 
       <article class="metric-card">
         <div class="metric-top">
-          <span class="metric-label">EXPOSIÇÕES ATIVAS</span>
-          <span class="metric-icon blue">◫</span>
+          <span class="metric-label">EXPOSIÃ‡Ã•ES ATIVAS</span>
+          <span class="metric-icon blue">â—«</span>
         </div>
 
         <div class="metric-number">{{ totalExposicoes }}</div>
 
         <div class="metric-bottom">
-          Exposições cadastradas
+          ExposiÃ§Ãµes cadastradas
         </div>
       </article>
 
@@ -134,10 +141,10 @@
 
       <div class="panel-header">
         <div>
-          <span class="panel-kicker">PATRIMÔNIO MUSICAL</span>
+          <span class="panel-kicker">PATRIMÃ”NIO MUSICAL</span>
           <h2>Itens do acervo</h2>
           <p class="text-secondary mb-0">
-            Consulte e cadastre as peças do museu.
+            Consulte e cadastre as peÃ§as do museu.
           </p>
         </div>
 
@@ -151,7 +158,7 @@
         </button>
       </div>
 
-      <!-- FORMULÁRIO -->
+      <!-- FORMULÃRIO -->
       
 <!-- Popup de cadastro -->
 <div
@@ -169,8 +176,8 @@
     <div class="modal-cabecalho">
       <div>
         <span class="modal-etiqueta">ACERVO DO MUSEU</span>
-        <h2 id="tituloCadastro">Cadastrar peça</h2>
-        <p>Preencha as informações da peça para registrá-la no acervo.</p>
+        <h2 id="tituloCadastro">Cadastrar peÃ§a</h2>
+        <p>Preencha as informaÃ§Ãµes da peÃ§a para registrÃ¡-la no acervo.</p>
       </div>
 
       <button
@@ -193,7 +200,7 @@
             name="nome"
             class="form-control"
             [(ngModel)]="novoItem.nome"
-            placeholder="Nome da peça"
+            placeholder="Nome da peÃ§a"
             required
           >
         </div>
@@ -208,30 +215,25 @@
             required
           >
             <option value="" disabled>Selecione</option>
-            <option value="Instrumento de corda">Instrumento de corda</option>
-            <option value="Instrumento de sopro">Instrumento de sopro</option>
-            <option value="Instrumento de percussão">Instrumento de percussão</option>
-            <option value="Documento histórico">Documento histórico</option>
-            <option value="Partitura">Partitura</option>
-            <option value="Outro">Outro</option>
+            <option *ngFor="let categoria of categorias" [value]="categoria.nome">{{ categoria.nome }}</option>
           </select>
         </div>
 
         <div class="col-md-6">
-          <label for="localItem" class="form-label">Localização *</label>
+          <label for="localItem" class="form-label">LocalizaÃ§Ã£o *</label>
           <input
             id="localItem"
             name="localizacao"
             class="form-control"
             [(ngModel)]="novoItem.localizacao"
-            placeholder="Ex.: Sala de exposição"
+            placeholder="Ex.: Sala de exposiÃ§Ã£o"
             required
           >
         </div>
 
         <div class="col-md-6">
           <label for="conservacaoItem" class="form-label">
-            Estado de conservação
+            Estado de conservaÃ§Ã£o
           </label>
           <select
             id="conservacaoItem"
@@ -242,26 +244,26 @@
             <option value="Excelente">Excelente</option>
             <option value="Bom">Bom</option>
             <option value="Regular">Regular</option>
-            <option value="Restauração necessária">Restauração necessária</option>
+            <option value="RestauraÃ§Ã£o necessÃ¡ria">RestauraÃ§Ã£o necessÃ¡ria</option>
           </select>
         </div>
 
         <div class="col-12">
-          <label for="descricaoItem" class="form-label">Descrição</label>
+          <label for="descricaoItem" class="form-label">DescriÃ§Ã£o</label>
           <textarea
             id="descricaoItem"
             name="descricao"
             class="form-control"
             rows="3"
             [(ngModel)]="novoItem.descricao"
-            placeholder="Informações adicionais sobre a peça"
+            placeholder="InformaÃ§Ãµes adicionais sobre a peÃ§a"
           ></textarea>
         </div>
 
       </div>
 
       <div class="modal-acoes">
-        <span class="modal-nota">* Campos obrigatórios</span>
+        <span class="modal-nota">* Campos obrigatÃ³rios</span>
 
         <div class="d-flex gap-2">
           <button
@@ -278,7 +280,7 @@
             [disabled]="formItem.invalid"
           >
             <i class="bi bi-check2 me-2"></i>
-            Salvar peça
+            Salvar peÃ§a
           </button>
         </div>
       </div>
@@ -293,10 +295,10 @@
           <i class="bi bi-music-note-list"></i>
         </div>
 
-        <h3>Nenhuma peça cadastrada</h3>
+        <h3>Nenhuma peÃ§a cadastrada</h3>
         <p class="text-secondary">
-          O acervo ainda não possui itens cadastrados.
-          Comece adicionando a primeira peça.
+          O acervo ainda nÃ£o possui itens cadastrados.
+          Comece adicionando a primeira peÃ§a.
         </p>
 
         <button
@@ -304,7 +306,7 @@
           class="btn btn-outline-primary"
           (click)="mostrarFormulario = true"
         >
-          Cadastrar primeira peça
+          Cadastrar primeira peÃ§a
         </button>
       </div>
 
@@ -330,7 +332,7 @@
               </p>
 
               <p class="mb-1">
-                <strong>Conservação:</strong>
+                <strong>ConservaÃ§Ã£o:</strong>
                 {{ item.conservacao }}
               </p>
 
@@ -354,66 +356,66 @@
       </div>
     </section>
 
-    <!-- MOVIMENTAÇÕES: ESTADO VAZIO ATÉ SEREM IMPLEMENTADAS -->
+    <!-- MOVIMENTAÃ‡Ã•ES: ESTADO VAZIO ATÃ‰ SEREM IMPLEMENTADAS -->
     <section class="panel movements-panel mb-4" id="movimentacoes">
       <div class="panel-header">
         <div>
           <span class="panel-kicker">ACOMPANHAMENTO</span>
-          <h2>Movimentações recentes</h2>
+          <h2>MovimentaÃ§Ãµes recentes</h2>
         </div>
       </div>
 
       <div class="empty-state text-center py-4">
         <i class="bi bi-arrow-left-right fs-2"></i>
         <p class="text-secondary mt-3 mb-0">
-          Nenhuma movimentação registrada.
+          Nenhuma movimentaÃ§Ã£o registrada.
         </p>
       </div>
     </section>
 
-    <!-- EXPOSIÇÕES -->
+    <!-- EXPOSIÃ‡Ã•ES -->
     <section class="panel mb-4" id="exposicoes">
       <div class="panel-header">
         <div>
-          <span class="panel-kicker">PROGRAMAÇÃO</span>
-          <h2>Exposições</h2>
+          <span class="panel-kicker">PROGRAMAÃ‡ÃƒO</span>
+          <h2>ExposiÃ§Ãµes</h2>
         </div>
       </div>
 
       <div class="empty-state text-center py-4">
         <i class="bi bi-columns-gap fs-2"></i>
         <p class="text-secondary mt-3 mb-0">
-          Nenhuma exposição cadastrada.
+          Nenhuma exposiÃ§Ã£o cadastrada.
         </p>
       </div>
     </section>
 
-    <!-- RELATÓRIOS -->
+    <!-- RELATÃ“RIOS -->
     <section class="panel mb-4" id="relatorios">
       <div class="panel-header">
         <div>
-          <span class="panel-kicker">INFORMAÇÕES</span>
-          <h2>Relatórios</h2>
+          <span class="panel-kicker">INFORMAÃ‡Ã•ES</span>
+          <h2>RelatÃ³rios</h2>
         </div>
       </div>
 
       <p class="text-secondary mb-0">
-        Os relatórios estarão disponíveis quando os dados do acervo
-        e das movimentações estiverem integrados.
+        Os relatÃ³rios estarÃ£o disponÃ­veis quando os dados do acervo
+        e das movimentaÃ§Ãµes estiverem integrados.
       </p>
     </section>
 
   </main>
 
-  <!-- RODAPÉ -->
+  <!-- RODAPÃ‰ -->
   <footer class="dashboard-footer">
     <div>
-      <strong>MUSEU DA MÚSICA DE ITU</strong>
-      <span> · Sistema de Gestão de Acervo</span>
+      <strong>MUSEU DA MÃšSICA DE ITU</strong>
+      <span> Â· Sistema de GestÃ£o de Acervo</span>
     </div>
 
     <span>
-      Atualizado às {{ dataAtual | date:'HH:mm' }}
+      Atualizado Ã s {{ dataAtual | date:'HH:mm' }}
     </span>
   </footer>
 
