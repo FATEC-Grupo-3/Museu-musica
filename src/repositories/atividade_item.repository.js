@@ -1,5 +1,5 @@
 const { pool } = require("../config/database");
-const consultaAtividadeItem = "select * from atividade_item";
+const consultaAtividadeItem = "select * from ATIVIDADE_ITEM";
 
 function montarAtividadeItem(linha) {
   return {
@@ -34,7 +34,7 @@ async function criar(dadosAtividadeItem) {
     laudo_saida: dadosAtividadeItem.laudo_saida ?? null,
     laudo_retorno: dadosAtividadeItem.laudo_retorno ?? null,
   };
-  const sql = "insert into atividade_item SET ?";
+  const sql = "insert into ATIVIDADE_ITEM SET ?";
   await pool.query(sql, [atividadeItem]);
   // não há insertId (a PK é composta), então buscamos pelos próprios ids
   return buscarPorId(atividadeItem.id_atividade, atividadeItem.id_item);
@@ -46,7 +46,7 @@ async function atualizar(id_atividade, id_item, dadosAtividadeItem) {
   try {
     await conexao.beginTransaction(); //inicia a transação
     const [resultadoAtividadeItem] = await conexao.execute(
-      `UPDATE atividade_item
+      `UPDATE ATIVIDADE_ITEM
 SET laudo_saida=?, laudo_retorno=? WHERE id_atividade=? AND id_item=?`,
       [
         dadosAtividadeItem.laudo_saida ?? null,
@@ -72,7 +72,7 @@ SET laudo_saida=?, laudo_retorno=? WHERE id_atividade=? AND id_item=?`,
 
 async function remover(id_atividade, id_item) {
   const [resultado] = await pool.execute(
-    "DELETE FROM atividade_item where id_atividade=? AND id_item=?",
+    "DELETE FROM ATIVIDADE_ITEM where id_atividade=? AND id_item=?",
     [id_atividade, id_item],
   );
   return resultado.affectedRows > 0;

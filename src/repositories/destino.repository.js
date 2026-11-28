@@ -1,7 +1,7 @@
 
 const { pool } = require("../config/database");
 
-const consultaDestino = "SELECT * FROM destino";
+const consultaDestino = "SELECT * FROM DESTINO";
 
 function montarDestino(linha) {
   return {
@@ -43,7 +43,7 @@ async function criar(dadosDestino) {
     cep: dadosDestino.cep,
   };
 
-  const sql = "INSERT INTO destino SET ?";
+  const sql = "INSERT INTO DESTINO SET ?";
   const [resultado] = await pool.query(sql, [destino]);
 
   return buscarPorId(resultado.insertId);
@@ -51,7 +51,7 @@ async function criar(dadosDestino) {
 
 async function atualizar(id, dadosDestino) {
   const sql = `
-    UPDATE destino
+    UPDATE DESTINO
     SET id_instituicao = ?,
         nome_local = ?,
         endereco = ?,
@@ -80,7 +80,7 @@ async function atualizar(id, dadosDestino) {
 
 async function remover(id) {
   const [resultado] = await pool.execute(
-    "DELETE FROM destino WHERE id_destino = ?",
+    "DELETE FROM DESTINO WHERE id_destino = ?",
     [id]
   );
 

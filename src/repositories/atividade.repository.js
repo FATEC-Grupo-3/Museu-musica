@@ -3,7 +3,7 @@ const { pool } = require("../config/database");
 
 const consultaAtividade = `
   SELECT *
-  FROM atividade
+  FROM ATIVIDADE
 `;
 
 function montarAtividade(linha) {
@@ -40,7 +40,7 @@ async function buscarPorId(id) {
 
 async function criar(atividade) {
   const sql = `
-    INSERT INTO atividade (
+    INSERT INTO ATIVIDADE (
       id_museu,
       id_destino,
       titulo,
@@ -77,7 +77,7 @@ async function criar(atividade) {
 
 async function atualizar(id, atividade) {
   const sql = `
-    UPDATE atividade
+    UPDATE ATIVIDADE
     SET
       id_museu = ?,
       id_destino = ?,
@@ -121,7 +121,7 @@ async function atualizar(id, atividade) {
 
 async function excluir(id) {
   const [resultado] = await pool.query(
-    "DELETE FROM atividade WHERE id_atividade = ?",
+    "DELETE FROM ATIVIDADE WHERE id_atividade = ?",
     [id]
   );
 

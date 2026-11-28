@@ -98,3 +98,35 @@ CREATE TABLE ATIVIDADE_ITEM (
     CONSTRAINT fk_atvitem_item FOREIGN KEY (id_item)
         REFERENCES ITEM_ACERVO(id_item) ON DELETE CASCADE ON UPDATE CASCADE
 );
+-- ===== CORRECAO 27/11: tabelas faltantes para as FKs penduradas =====
+CREATE TABLE IF NOT EXISTS MUSEU (
+    id_museu INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cnpj CHAR(14),
+    endereco VARCHAR(150),
+    cidade VARCHAR(100),
+    CONSTRAINT fk_museu_unique UNIQUE (nome)
+);
+
+CREATE TABLE IF NOT EXISTS SALA (
+    id_sala INT AUTO_INCREMENT PRIMARY KEY,
+    id_museu INT NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    andar VARCHAR(20),
+    CONSTRAINT fk_sala_museu FOREIGN KEY (id_museu)
+        REFERENCES MUSEU(id_museu) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_sala_unique UNIQUE (id_museu, nome)
+);
+
+-- Usuario de cadastro (referenciado por id_usuario_cadastro e id_usuario):
+CREATE TABLE IF NOT EXISTS USUARIO (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    senha_hash VARCHAR(255) NOT NULL,
+    perfil VARCHAR(20) DEFAULT 'operador',
+    CONSTRAINT fk_usuario_email UNIQUE (email)
+);
+
+-- FK do ITEM_ACERVO para o usuario de cadastro (se a coluna existe):
+-- ALTER TABLE ITEM_ACERVO ADD CONSTRAINT fk_item_usuario FOREIGN KEY (id_usuario_cadastro) REFERENCES USUARIO(id_usuario);

@@ -1,5 +1,5 @@
 const { pool } = require("../config/database");
-const consultaItemLocalizacao = "select * from item_localizacao";
+const consultaItemLocalizacao = "select * from ITEM_LOCALIZACAO";
 
 function montarItemLocalizacao(linha) {
   return {
@@ -34,7 +34,7 @@ async function criar(dadosLocalizacao) {
     data_inicio: dadosLocalizacao.data_inicio,
     data_fim: dadosLocalizacao.data_fim ?? null,
   };
-  const sql = "insert into item_localizacao SET ?";
+  const sql = "insert into ITEM_LOCALIZACAO SET ?";
   const [resultado] = await pool.query(sql, [localizacao]);
   return buscarPorId(resultado.insertId);
 }
@@ -44,7 +44,7 @@ async function atualizar(id, dadosLocalizacao) {
   try {
     await conexao.beginTransaction(); //inicia a transação
     const [resultadoLocalizacao] = await conexao.execute(
-      `UPDATE item_localizacao
+      `UPDATE ITEM_LOCALIZACAO
 SET id_item=?, id_sala=?, data_inicio=?, data_fim=? WHERE id_localizacao=?`,
       [
         dadosLocalizacao.id_item,
@@ -71,7 +71,7 @@ SET id_item=?, id_sala=?, data_inicio=?, data_fim=? WHERE id_localizacao=?`,
 
 async function remover(id) {
   const [resultado] = await pool.execute(
-    "DELETE FROM item_localizacao where id_localizacao=?",
+    "DELETE FROM ITEM_LOCALIZACAO where id_localizacao=?",
     [id],
   );
   return resultado.affectedRows > 0;
