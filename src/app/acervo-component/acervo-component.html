@@ -1,0 +1,39 @@
+﻿<div class="tela-gestao">
+  <header class="topbar">
+    <a class="marca" routerLink="/dashboard"><strong>Museu da Música</strong><small>GESTÃO DE ACERVO</small></a>
+    <nav class="navegacao">
+      <a routerLink="/dashboard">Visão geral</a><a routerLink="/acervo" class="ativo">Acervo</a>
+      <a routerLink="/movimentacoes">Movimentações</a><a routerLink="/exposicoes">Exposições</a>
+      <a routerLink="/responsaveis">Responsáveis</a>
+    </nav>
+    <div class="usuario"><span>{{ usuario.nome }}</span><button class="btn btn-sm btn-outline-secondary" (click)="sair()">Sair</button></div>
+  </header>
+  <main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div><span class="text-uppercase text-secondary small">Patrimônio musical</span><h1 class="h2 mb-1">Gestão do acervo</h1><p class="text-secondary mb-0">Consulte, cadastre, edite e remova peças.</p></div><button class="btn btn-primary" (click)="abrirNovo()"><i class="bi bi-plus-lg me-2"></i>Novo item</button></div>
+    <div class="alert alert-danger" *ngIf="erro">{{ erro }}</div><div class="alert alert-success" *ngIf="sucesso">{{ sucesso }}</div>
+    <div class="alert alert-warning">A localização atual e seu histórico vêm do endpoint de localizações. A API exige um ID de sala, mas o ZIP não inclui cadastro nem endpoint de salas.</div>
+    <section class="card shadow-sm"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center gap-3 mb-3"><h2 class="h5 mb-0">Peças cadastradas <span class="badge text-bg-light">{{ itens.length }}</span></h2><input class="form-control busca" [(ngModel)]="filtro" placeholder="Buscar peça, categoria ou situação"></div>
+      <p *ngIf="carregando" class="text-secondary">Carregando acervo...</p>
+      <div class="table-responsive" *ngIf="!carregando"><table class="table align-middle"><thead><tr><th>Peça</th><th>Categoria</th><th>Localização</th><th>Conservação</th><th>Situação</th><th class="text-end">Ações</th></tr></thead><tbody>
+        <tr *ngFor="let item of filtrados"><td><strong>{{ item.titulo }}</strong><small class="d-block text-secondary">{{ item.origem || 'Origem não informada' }}</small></td><td>{{ item.categoria_nome }}</td><td>{{ item.localizacao }}</td><td>{{ item.estado_conservacao || 'Não informada' }}</td><td><span class="badge" [class.text-bg-success]="item.situacao === 'No museu'" [class.text-bg-warning]="item.situacao === 'Fora do museu'">{{ item.situacao }}</span></td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary me-1" (click)="historicoItemId=item.id_item">Histórico</button><button class="btn btn-sm btn-outline-primary me-1" (click)="editar(item)">Editar</button><button class="btn btn-sm btn-outline-danger" (click)="remover(item)">Remover</button></td></tr>
+        <tr *ngIf="!filtrados.length"><td colspan="6" class="text-center text-secondary py-4">Nenhum item encontrado.</td></tr>
+      </tbody></table></div>
+    </div></section>
+  </main>
+
+  <div class="modal-overlay" *ngIf="mostrandoFormulario" (click)="mostrandoFormulario = false"><section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <header class="d-flex justify-content-between align-items-start mb-3"><div><span class="text-uppercase text-secondary small">Acervo do museu</span><h2 class="h4">{{ editandoId ? 'Editar peça' : 'Cadastrar peça' }}</h2><p class="text-secondary">Os campos marcados com * são obrigatórios.</p></div><button class="btn-close" (click)="mostrandoFormulario = false"></button></header>
+    <form [formGroup]="formulario" (ngSubmit)="salvar()"><div class="row g-3">
+      <div class="col-md-7"><label class="form-label">Nome *</label><input class="form-control" formControlName="titulo" maxlength="150"></div>
+      <div class="col-md-5"><div class="d-flex justify-content-between"><label class="form-label">Categoria *</label><button type="button" class="btn btn-link btn-sm p-0 mb-2" (click)="mostrarCategoria = !mostrarCategoria">Nova categoria</button></div><select class="form-select" formControlName="id_categoria"><option [ngValue]="0" disabled>Selecione</option><option *ngFor="let categoria of categorias" [ngValue]="categoria.id_categoria">{{ categoria.nome }}</option></select><div class="input-group mt-2" *ngIf="mostrarCategoria"><input class="form-control" name="novaCategoria" [(ngModel)]="novaCategoria" [ngModelOptions]="{standalone:true}" placeholder="Nome da categoria" maxlength="50"><button type="button" class="btn btn-outline-primary" (click)="cadastrarCategoria()" [disabled]="!novaCategoria.trim() || salvandoCategoria">Adicionar</button></div></div>
+      <div class="col-md-6"><label class="form-label">Origem</label><input class="form-control" formControlName="origem"></div>
+      <div class="col-md-6"><label class="form-label">Estado de conservação</label><select class="form-select" formControlName="estado_conservacao"><option>Excelente</option><option>Bom</option><option>Regular</option><option>Restauração necessária</option></select></div>
+      <div class="col-md-6"><label class="form-label">Data de aquisição</label><input type="date" class="form-control" formControlName="data_aquisicao"></div>
+      <div class="col-12"><label class="form-label">Descrição</label><textarea class="form-control" rows="3" formControlName="descricao"></textarea></div>
+    </div><div class="alert alert-danger mt-3" *ngIf="erro">{{ erro }}</div><footer class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="mostrandoFormulario = false">Cancelar</button><button class="btn btn-primary" [disabled]="formulario.invalid || salvando || !categorias.length">{{ salvando ? 'Salvando...' : 'Salvar item' }}</button></footer></form>
+  </section></div>
+
+  <div class="modal-overlay" *ngIf="historicoItemId !== null" (click)="historicoItemId=null"><section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header class="d-flex justify-content-between align-items-start"><div><span class="text-uppercase text-secondary small">Histórico do item</span><h2 class="h4">{{ historicoItemNome }}</h2></div><button class="btn-close" (click)="historicoItemId=null"></button></header><div class="table-responsive mt-3"><table class="table"><thead><tr><th>Sala</th><th>Data de início</th><th>Data de fim</th><th>Situação</th></tr></thead><tbody><tr *ngFor="let local of historicoDoItem(historicoItemId)"><td>{{ local.id_sala }}</td><td>{{ local.data_inicio | date:'dd/MM/yyyy' }}</td><td>{{ local.data_fim ? (local.data_fim | date:'dd/MM/yyyy') : '—' }}</td><td>{{ local.data_fim ? 'Encerrada' : 'Atual' }}</td></tr><tr *ngIf="!historicoDoItem(historicoItemId).length"><td colspan="4" class="text-center text-secondary">Sem localizações registradas.</td></tr></tbody></table></div><footer class="d-flex justify-content-end mt-3"><button class="btn btn-light" (click)="historicoItemId=null">Fechar</button></footer></section></div>
+</div>
+

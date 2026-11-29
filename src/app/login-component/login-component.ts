@@ -1,3 +1,4 @@
+import { sessaoGet, sessaoSet, sessaoRemove } from '../ssr-safe';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -60,7 +61,7 @@ export class LoginComponent {
       return;
     }
 
-    sessionStorage.setItem(
+    sessaoSet(
       'usuarioLogado',
       JSON.stringify({
         usuario: encontrado.usuario,

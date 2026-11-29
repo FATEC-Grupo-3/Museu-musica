@@ -1,0 +1,60 @@
+﻿<div class="tela-gestao">
+  <header class="topbar">
+    <a class="marca" routerLink="/dashboard"><strong>Museu da Música</strong><small>GESTÃO DE ACERVO</small></a>
+    <nav class="navegacao">
+      <a routerLink="/dashboard">Visão geral</a><a routerLink="/acervo">Acervo</a>
+      <a routerLink="/movimentacoes">Movimentações</a><a routerLink="/exposicoes" class="ativo">Exposições</a>
+      <a routerLink="/responsaveis">Responsáveis</a>
+    </nav>
+    <div class="usuario"><span>{{ usuario.nome }}</span><button class="btn btn-sm btn-outline-secondary" (click)="sair()">Sair</button></div>
+  </header>
+
+  <main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+      <div><span class="text-uppercase text-secondary small">Programação do museu</span><h1 class="h2 mb-1">Exposições</h1><p class="text-secondary mb-0">Planeje exposições e selecione as peças do acervo.</p></div>
+      <button class="btn btn-primary" (click)="abrirFormulario()"><i class="bi bi-plus-lg me-2"></i>Nova exposição</button>
+    </div>
+    <div class="alert alert-danger" *ngIf="erro">{{ erro }}</div>
+    <div class="alert alert-success" *ngIf="sucesso">{{ sucesso }}</div>
+    <div class="alert alert-info" *ngIf="carregando">Carregando exposições...</div>
+
+    <section class="row g-3" *ngIf="!carregando">
+      <div class="col-12" *ngIf="exposicoes.length === 0"><div class="card card-body text-center py-5"><h2 class="h5">Nenhuma exposição cadastrada</h2><p class="text-secondary mb-0">Crie uma exposição para associar destino, período e peças.</p></div></div>
+      <article class="col-lg-6" *ngFor="let exposicao of exposicoes">
+        <div class="card h-100 shadow-sm"><div class="card-body">
+          <div class="d-flex justify-content-between gap-3"><div><span class="badge text-bg-light">{{ exposicao.status }}</span><h2 class="h5 mt-2">{{ exposicao.titulo }}</h2></div><span class="text-secondary small">#{{ exposicao.id }}</span></div>
+          <p class="mb-1"><i class="bi bi-geo-alt me-2"></i>{{ exposicao.destino }}</p>
+          <p class="text-secondary small">{{ exposicao.inicio | date:'dd/MM/yyyy' }}<span *ngIf="exposicao.fim"> — {{ exposicao.fim | date:'dd/MM/yyyy' }}</span></p>
+          <p *ngIf="exposicao.descricao" class="text-secondary">{{ exposicao.descricao }}</p>
+          <h3 class="h6">Peças ({{ exposicao.itens.length }})</h3>
+          <div class="d-flex flex-wrap gap-2"><span class="badge rounded-pill text-bg-light" *ngFor="let item of exposicao.itens">{{ item }}</span><span *ngIf="!exposicao.itens.length" class="text-secondary small">Nenhuma peça vinculada</span></div>
+          <div class="d-flex justify-content-end gap-2 mt-3" *ngIf="exposicao.status === 'Planejada' || exposicao.status === 'Em andamento'"><button class="btn btn-sm btn-outline-primary" *ngIf="exposicao.status === 'Planejada'" (click)="alterarStatus(exposicao, 'Em andamento')">Iniciar exposição</button><button class="btn btn-sm btn-outline-secondary" *ngIf="exposicao.status === 'Em andamento'" (click)="alterarStatus(exposicao, 'Concluída')">Encerrar</button></div>
+        </div></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-overlay" *ngIf="mostrarFormulario" (click)="mostrarFormulario = false">
+    <section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header class="d-flex justify-content-between align-items-start mb-3"><div><span class="text-uppercase text-secondary small">Nova atividade do acervo</span><h2 class="h4">Criar exposição</h2><p class="text-secondary">Escolha um destino cadastrado e ao menos uma peça.</p></div><button class="btn-close" aria-label="Fechar" (click)="mostrarFormulario = false"></button></header>
+      <form [formGroup]="formulario" (ngSubmit)="criarExposicao()">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label">Nome da exposição *</label><input class="form-control" formControlName="titulo" maxlength="150"></div>
+          <div class="col-12"><label class="form-label">Destino *</label><select class="form-select" formControlName="id_destino"><option [ngValue]="0" disabled>Selecione</option><option *ngFor="let destino of destinos" [ngValue]="destino.id_destino">{{ destino.nome_local }}</option></select><small *ngIf="!destinos.length" class="text-danger">Cadastre destinos na API antes de criar uma exposição.</small></div>
+          <div class="col-md-6"><label class="form-label">Data de início *</label><input class="form-control" type="date" formControlName="data_inicio"></div>
+          <div class="col-md-6"><label class="form-label">Data prevista de encerramento</label><input class="form-control" type="date" formControlName="data_fim_prevista" [min]="formulario.controls.data_inicio.value"></div>
+          <div class="col-12"><label class="form-label">Descrição</label><textarea class="form-control" rows="2" formControlName="descricao"></textarea></div>
+        </div>
+        <hr><div class="d-flex justify-content-between"><h3 class="h6">Peças disponíveis *</h3><span>{{ itensSelecionados.length }} selecionadas</span></div>
+        <div class="seletor-itens" *ngIf="itensDisponiveis.length">
+          <label class="seletor-item" *ngFor="let item of itensDisponiveis"><input type="checkbox" [checked]="itensSelecionados.includes(item.id_item)" (change)="alternarItem(item.id_item, $any($event.target).checked)"><span><strong>{{ item.titulo }}</strong><small>{{ item.estado_conservacao || 'Conservação não informada' }}</small></span></label>
+        </div>
+        <p *ngIf="!itensDisponiveis.length" class="text-secondary">Cadastre peças no acervo antes de criar a exposição.</p>
+        <div class="alert alert-danger mt-3" *ngIf="erro">{{ erro }}</div>
+        <footer class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="mostrarFormulario = false">Cancelar</button><button class="btn btn-primary" [disabled]="formulario.invalid || !itensSelecionados.length || salvando">{{ salvando ? 'Salvando...' : 'Criar exposição' }}</button></footer>
+      </form>
+    </section>
+  </div>
+</div>
+
+

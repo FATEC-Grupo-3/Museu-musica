@@ -1,0 +1,34 @@
+<div class="tela-gestao">
+  <header class="topbar">
+    <a class="marca" routerLink="/dashboard"><strong>Museu da Música</strong><small>GESTÃO DE ACERVO</small></a>
+    <nav class="navegacao">
+      <a routerLink="/dashboard">Visão geral</a><a routerLink="/acervo">Acervo</a>
+      <a routerLink="/movimentacoes">Movimentações</a><a routerLink="/exposicoes">Exposições</a>
+      <a routerLink="/responsaveis" class="ativo">Responsáveis</a>
+    </nav>
+    <div class="usuario"><span>{{ usuario.nome }}</span><button class="btn btn-sm btn-outline-secondary" (click)="sair()">Sair</button></div>
+  </header>
+  <main class="container py-4">
+    <div class="mb-4"><span class="text-uppercase text-secondary small">Equipe do museu</span><h1 class="h2 mb-1">Responsáveis</h1><p class="text-secondary mb-0">Cadastre e mantenha os vínculos dos usuários responsáveis.</p></div>
+    <div class="alert alert-warning">A API registra somente o ID do usuário e o cargo. Nome e contato não fazem parte do cadastro disponível.</div>
+    <div class="alert alert-danger" *ngIf="erro">{{ erro }}</div><div class="alert alert-success" *ngIf="sucesso">{{ sucesso }}</div>
+    <div class="row g-4">
+      <section class="col-lg-4"><div class="card shadow-sm"><div class="card-body">
+        <h2 class="h5">{{ selecionado ? 'Editar responsável' : 'Cadastrar responsável' }}</h2>
+        <form [formGroup]="formulario" (ngSubmit)="salvar()">
+          <label class="form-label mt-2">ID do usuário *</label><input type="number" min="1" class="form-control" formControlName="id_usuario">
+          <label class="form-label mt-3">Cargo *</label><input class="form-control" formControlName="cargo" maxlength="50" placeholder="Ex.: Conservador">
+          <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" [disabled]="formulario.invalid || salvando">{{ salvando ? 'Salvando...' : (selecionado ? 'Salvar alterações' : 'Cadastrar') }}</button><button type="button" class="btn btn-light" *ngIf="selecionado" (click)="novo()">Cancelar edição</button></div>
+        </form>
+      </div></div></section>
+      <section class="col-lg-8"><div class="card shadow-sm"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-center gap-3 mb-3"><h2 class="h5 mb-0">Equipe cadastrada</h2><input class="form-control busca" [(ngModel)]="filtro" placeholder="Buscar ID ou cargo"></div>
+        <p *ngIf="carregando" class="text-secondary">Carregando responsáveis...</p>
+        <div class="table-responsive" *ngIf="!carregando"><table class="table align-middle"><thead><tr><th>ID usuário</th><th>Cargo</th><th class="text-end">Ações</th></tr></thead><tbody>
+          <tr *ngFor="let responsavel of filtrados"><td>{{ responsavel.id_usuario }}</td><td>{{ responsavel.cargo }}</td><td class="text-end"><button class="btn btn-sm btn-outline-primary me-2" (click)="editar(responsavel)">Editar</button><button class="btn btn-sm btn-outline-danger" (click)="remover(responsavel)">Remover</button></td></tr>
+          <tr *ngIf="!filtrados.length"><td colspan="3" class="text-center text-secondary py-4">Nenhum responsável encontrado.</td></tr>
+        </tbody></table></div>
+      </div></div></section>
+    </div>
+  </main>
+</div>
