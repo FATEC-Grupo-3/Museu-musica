@@ -25,18 +25,19 @@
                 "input": "public"
               }
             ],
-            "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css",
-             "node_modules/bootstrap-icons/font/bootstrap-icons.css",
-             "src/styles.css"],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "src/styles.css"
+            ],
+            "outputMode": "static",
             "security": {
               "allowedHosts": []
             },
-            "ssr": {
-              "entry": "src/server.ts"
-            },
-            "polyfills": ["@angular/localize/init"]
+            "ssr": {},
+            "polyfills": [
+              "@angular/localize/init"
+            ]
           },
           "configurations": {
             "production": {
