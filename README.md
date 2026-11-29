@@ -5,7 +5,7 @@ Sistema de gerenciamento de entrada e saída de acervos do **Museu da Música** 
 ## 🔗 Links da entrega
 
 * **Repositório:** https://github.com/FATEC-Grupo-3/Museu-musica
-* **GitHub Pages (dev):** https://fatec-grupo-3.github.io/Museu-musica/
+
 * **Project (Kanban):** https://github.com/orgs/FATEC-Grupo-3/projects/5
 * **Pull Requests:** https://github.com/FATEC-Grupo-3/Museu-musica/pulls
 
