@@ -29,6 +29,8 @@ app.use("/api/itens-localizacao", require("./routes/item_localizacao.routes"));
 app.use("/api/destinos", require("./routes/destino.routes"));
 
 
+app.use("/api/auth", require("./routes/auth.routes"));
+app.use("/api/usuarios", require("./routes/usuarios.routes"));
 app.use((req, res) => {
   res.status(404).json({
     erro: "Rota não encontrada",
