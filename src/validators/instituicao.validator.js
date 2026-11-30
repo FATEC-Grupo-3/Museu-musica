@@ -1,4 +1,3 @@
-
 const { body, param } = require("express-validator");
 
 const validarInstituicao = [
@@ -27,7 +26,12 @@ const validarInstituicao = [
     .isLength({ max: 255 })
     .withMessage("O endereço deve ter no máximo 255 caracteres"),
 
-  
+  body("status")
+    .exists({ checkFalsy: true })
+    .withMessage("O status da instituição é obrigatório!")
+    .bail()
+    .isIn(["Ativo", "Inativo"])
+    .withMessage("O status deve ser Ativo ou Inativo"),
 ];
 
 const validarIdInstituicao = [

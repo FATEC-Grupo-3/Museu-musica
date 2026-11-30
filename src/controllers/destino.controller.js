@@ -1,90 +1,108 @@
 
-const destinoRepository = require("../repositories/destino.repository");
+const { pool } = require("../config/database");
 
-async function listar(req, res, next) {
-  try {
-    const destinos = await destinoRepository.listar();
+const consultaDestino = "SELECT * FROM DESTINO";
 
-    return res.json({
-      total: destinos.length,
-      dados: destinos,
-    });
-  } catch (erro) {
-    return next(erro);
-  }
+function montarDestino(linha) {
+    return {
+        id_destino: linha.id_destino,
+        id_instituicao: linha.id_instituicao,
+        nome_local: linha.nome_local,
+        endereco: linha.endereco,
+        cidade: linha.cidade,
+        uf: linha.uf,
+        cep: linha.cep
+    };
 }
 
-async function buscarPorId(req, res, next) {
-  try {
-    const id = Number(req.params.id);
-    const destino = await destinoRepository.buscarPorId(id);
+async function listar() {
+    const [linhas] = await pool.query(consultaDestino);
+    return linhas.map(montarDestino);
+}
 
-    if (!destino) {
-      return res.status(404).json({
-        erro: "Destino não encontrado",
-      });
+async function buscarPorId(id) {
+    const [linhas] = await pool.query(
+        `${consultaDestino} WHERE id_destino = ?`,
+        [id]
+    );
+
+    if (linhas.length === 0) {
+        return null;
     }
 
-    return res.json(destino);
-  } catch (erro) {
-    return next(erro);
-  }
+    return montarDestino(linhas[0]);
 }
 
-async function criar(req, res, next) {
-  try {
-    const destino = await destinoRepository.criar(req.body);
+async function criar(dadosDestino) {
+    const destino = {
+        id_instituicao: dadosDestino.id_instituicao,
+        nome_local: dadosDestino.nome_local,
+        endereco: dadosDestino.endereco ?? null,
+        cidade: dadosDestino.cidade ?? null,
+        uf: dadosDestino.uf ?? null,
+        cep: dadosDestino.cep ?? null
+    };
 
-    return res.status(201).json({
-      mensagem: "Destino cadastrado com sucesso",
-      dados: destino,
-    });
-  } catch (erro) {
-    return next(erro);
-  }
+    const sql = "INSERT INTO DESTINO SET ?";
+
+    const [resultado] = await pool.query(sql, [destino]);
+
+    return buscarPorId(resultado.insertId);
 }
 
-async function remover(req, res, next) {
-  try {
-    const id = Number(req.params.id);
-    const destinoRemovido = await destinoRepository.remover(id);
+async function atualizar(id, dadosDestino) {
+    const destinoAtual = await buscarPorId(id);
 
-    if (!destinoRemovido) {
-      return res.status(404).json({
-        erro: "Destino não encontrado",
-      });
+    if (!destinoAtual) {
+        return null;
     }
 
-    return res.status(204).send();
-  } catch (erro) {
-    return next(erro);
-  }
+    const destino = {
+        id_instituicao: dadosDestino.id_instituicao ?? destinoAtual.id_instituicao,
+        nome_local: dadosDestino.nome_local ?? destinoAtual.nome_local,
+        endereco: dadosDestino.endereco ?? destinoAtual.endereco,
+        cidade: dadosDestino.cidade ?? destinoAtual.cidade,
+        uf: dadosDestino.uf ?? destinoAtual.uf,
+        cep: dadosDestino.cep ?? destinoAtual.cep
+    };
+
+    const sql = `
+        UPDATE DESTINO
+        SET id_instituicao = ?,
+            nome_local = ?,
+            endereco = ?,
+            cidade = ?,
+            uf = ?,
+            cep = ?
+        WHERE id_destino = ?
+    `;
+
+    await pool.execute(sql, [
+        destino.id_instituicao,
+        destino.nome_local,
+        destino.endereco,
+        destino.cidade,
+        destino.uf,
+        destino.cep,
+        id
+    ]);
+
+    return buscarPorId(id);
 }
 
-async function atualizar(req, res, next) {
-  try {
-    const id = Number(req.params.id);
-    const destino = await destinoRepository.atualizar(id, req.body);
+async function remover(id) {
+    const [resultado] = await pool.execute(
+        "DELETE FROM DESTINO WHERE id_destino = ?",
+        [id]
+    );
 
-    if (!destino) {
-      return res.status(404).json({
-        erro: "Destino não encontrado para a alteração",
-      });
-    }
-
-    return res.json({
-      mensagem: "Destino atualizado com sucesso",
-      dados: destino,
-    });
-  } catch (erro) {
-    return next(erro);
-  }
+    return resultado.affectedRows > 0;
 }
 
 module.exports = {
-  listar,
-  buscarPorId,
-  criar,
-  remover,
-  atualizar,
+    listar,
+    buscarPorId,
+    criar,
+    atualizar,
+    remover,
 };
