@@ -1,0 +1,1440 @@
+{
+  "info": {
+    "name": "API Museu Acervos — PI II (completa)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "pi2-museu-acervos-completa"
+  },
+  "item": [
+    {
+      "name": "API Museu Acervos (completa)",
+      "item": [
+        {
+          "name": "Info da API",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Instituicoes",
+          "item": [
+            {
+              "name": "GET /instituicoes",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/instituicoes",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "instituicoes"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /instituicoes/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/instituicoes/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "instituicoes",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /instituicoes",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/instituicoes",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "instituicoes"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"nome\": \"Museu Nacional\", \"cnpj\": \"12345678000100\", \"area_atuacao\": \"Cultura\", \"telefone\": \"11999990000\", \"email\": \"contato@museu.br\", \"status\": \"Ativo\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /instituicoes/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/instituicoes/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "instituicoes",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"nome\": \"Museu Nacional\", \"cnpj\": \"12345678000100\", \"area_atuacao\": \"Cultura\", \"telefone\": \"11999990000\", \"email\": \"contato@museu.br\", \"status\": \"Ativo\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /instituicoes/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/instituicoes/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "instituicoes",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Contatos Instituicao",
+          "item": [
+            {
+              "name": "GET /contatos-instituicao",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/contatos-instituicao",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "contatos-instituicao"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /contatos-instituicao/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/contatos-instituicao/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "contatos-instituicao",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /contatos-instituicao",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/contatos-instituicao",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "contatos-instituicao"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_instituicao\": 1, \"nome\": \"Maria da Cultura\", \"telefone\": \"11999998888\", \"email\": \"maria@museu.br\", \"cargo\": \"Coordenadora\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /contatos-instituicao/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/contatos-instituicao/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "contatos-instituicao",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_instituicao\": 1, \"nome\": \"Maria da Cultura\", \"telefone\": \"11999998888\", \"email\": \"maria@museu.br\", \"cargo\": \"Coordenadora\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /contatos-instituicao/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/contatos-instituicao/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "contatos-instituicao",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Destinos",
+          "item": [
+            {
+              "name": "GET /destinos",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/destinos",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "destinos"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /destinos/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/destinos/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "destinos",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /destinos",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/destinos",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "destinos"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"nome_local\": \"Casa da Cultura\", \"id_instituicao\": 1, \"cidade\": \"Itu\", \"endereco\": \"Rua XV 100\", \"uf\": \"SP\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /destinos/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/destinos/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "destinos",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"nome_local\": \"Casa da Cultura\", \"id_instituicao\": 1, \"cidade\": \"Itu\", \"endereco\": \"Rua XV 100\", \"uf\": \"SP\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /destinos/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/destinos/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "destinos",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Responsaveis",
+          "item": [
+            {
+              "name": "GET /responsaveis",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/responsaveis",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "responsaveis"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /responsaveis/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/responsaveis/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "responsaveis",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /responsaveis",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/responsaveis",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "responsaveis"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_usuario\": 1, \"cargo\": \"Coordenador\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /responsaveis/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/responsaveis/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "responsaveis",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_usuario\": 1, \"cargo\": \"Coordenador\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /responsaveis/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/responsaveis/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "responsaveis",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Categorias",
+          "item": [
+            {
+              "name": "GET /categorias",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/categorias",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "categorias"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /categorias/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/categorias/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "categorias",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /categorias",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/categorias",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "categorias"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"nome\": \"Instrumentos de Corda\", \"descricao\": \"Violoes e cavaquinhos\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /categorias/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/categorias/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "categorias",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"nome\": \"Instrumentos de Corda\", \"descricao\": \"Violoes e cavaquinhos\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /categorias/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/categorias/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "categorias",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Itens Acervo",
+          "item": [
+            {
+              "name": "GET /itens-acervo",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-acervo",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-acervo"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /itens-acervo/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-acervo/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-acervo",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /itens-acervo",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-acervo",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-acervo"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"titulo\": \"Violao de 1930\", \"id_categoria\": 1, \"descricao\": \"Violao historico\", \"estado_conservacao\": \"Bom\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /itens-acervo/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-acervo/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-acervo",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"titulo\": \"Violao de 1930\", \"id_categoria\": 1, \"descricao\": \"Violao historico\", \"estado_conservacao\": \"Bom\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /itens-acervo/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-acervo/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-acervo",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Itens Localizacao",
+          "item": [
+            {
+              "name": "GET /itens-localizacao",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-localizacao",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-localizacao"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /itens-localizacao/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-localizacao/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-localizacao",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /itens-localizacao",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-localizacao",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-localizacao"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_item\": 1, \"id_sala\": 1, \"data_inicio\": \"2026-12-01\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /itens-localizacao/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-localizacao/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-localizacao",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_item\": 1, \"id_sala\": 1, \"data_inicio\": \"2026-12-01\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /itens-localizacao/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/itens-localizacao/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "itens-localizacao",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Atividades",
+          "item": [
+            {
+              "name": "GET /atividades",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /atividades/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /atividades",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_museu\": 1, \"id_destino\": 1, \"titulo\": \"Exposicao de Instrumentos\", \"tipo_atividade\": \"Exposicao\", \"data_inicio\": \"2026-12-01\", \"status\": \"Planejada\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /atividades/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_museu\": 1, \"id_destino\": 1, \"titulo\": \"Exposicao de Instrumentos\", \"tipo_atividade\": \"Exposicao\", \"data_inicio\": \"2026-12-01\", \"status\": \"Planejada\"}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /atividades/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Atividades Item",
+          "item": [
+            {
+              "name": "GET /atividades-item",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades-item",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades-item"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "GET /atividades-item/:id",
+              "request": {
+                "request": {
+                  "method": "GET",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades-item/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades-item",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "POST /atividades-item",
+              "request": {
+                "request": {
+                  "method": "POST",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades-item",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades-item"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_atividade\": 1, \"id_item\": 1, \"laudo_saida\": \"Item em bom estado\", \"laudo_retorno\": null}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /atividades-item/:id",
+              "request": {
+                "request": {
+                  "method": "PUT",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades-item/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades-item",
+                      "1"
+                    ]
+                  },
+                  "body": {
+                    "mode": "raw",
+                    "raw": "{\"id_atividade\": 1, \"id_item\": 1, \"laudo_saida\": \"Item em bom estado\", \"laudo_retorno\": null}",
+                    "options": {
+                      "raw": {
+                        "language": "json"
+                      }
+                    }
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /atividades-item/:id",
+              "request": {
+                "request": {
+                  "method": "DELETE",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "url": {
+                    "raw": "{{base_url}}/api/atividades-item/1",
+                    "host": [
+                      "{{base_url}}"
+                    ],
+                    "path": [
+                      "api",
+                      "atividades-item",
+                      "1"
+                    ]
+                  }
+                },
+                "response": []
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3010"
+    }
+  ]
+}
