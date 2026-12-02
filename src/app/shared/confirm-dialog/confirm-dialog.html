@@ -1,0 +1,30 @@
+<div class="mm-modal-overlay" *ngIf="aberto" (click)="cancelar.emit()">
+  <section
+    class="mm-modal mm-modal-sm"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirm-dialog-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="mm-confirm-head">
+      <div class="mm-confirm-icon" aria-hidden="true">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+      <div>
+        <span class="mm-kicker">CONFIRMAÇÃO</span>
+        <h2 id="confirm-dialog-title" class="h4 mt-1 mb-0">{{ titulo }}</h2>
+      </div>
+    </div>
+
+    <p class="mm-confirm-body">{{ mensagem }}</p>
+
+    <div class="mm-modal-footer">
+      <button type="button" class="btn btn-light" [disabled]="carregando" (click)="cancelar.emit()">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-danger" [disabled]="carregando" (click)="confirmar.emit()">
+        {{ carregando ? 'Processando...' : textoConfirmar }}
+      </button>
+    </div>
+  </section>
+</div>

@@ -1,60 +1,417 @@
-﻿<div class="tela-gestao">
-  <header class="topbar">
-    <a class="marca" routerLink="/dashboard"><strong>Museu da Música</strong><small>GESTÃO DE ACERVO</small></a>
-    <nav class="navegacao">
-      <a routerLink="/dashboard">Visão geral</a><a routerLink="/acervo">Acervo</a>
-      <a routerLink="/movimentacoes">Movimentações</a><a routerLink="/exposicoes" class="ativo">Exposições</a>
-      <a routerLink="/responsaveis">Responsáveis</a>
-    </nav>
-    <div class="usuario"><span>{{ usuario.nome }}</span><button class="btn btn-sm btn-outline-secondary" (click)="sair()">Sair</button></div>
-  </header>
+<div class="mm-shell">
+  <app-shell-header></app-shell-header>
 
-  <main class="container py-4">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-      <div><span class="text-uppercase text-secondary small">Programação do museu</span><h1 class="h2 mb-1">Exposições</h1><p class="text-secondary mb-0">Planeje exposições e selecione as peças do acervo.</p></div>
-      <button class="btn btn-primary" (click)="abrirFormulario()"><i class="bi bi-plus-lg me-2"></i>Nova exposição</button>
-    </div>
-    <div class="alert alert-danger" *ngIf="erro">{{ erro }}</div>
-    <div class="alert alert-success" *ngIf="sucesso">{{ sucesso }}</div>
-    <div class="alert alert-info" *ngIf="carregando">Carregando exposições...</div>
+  <main class="mm-main">
+    <app-page-header
+      kicker="PROGRAMAÇÃO CULTURAL E ITINERANTE"
+      titulo="Exposições"
+      descricao="Planeje exposições, vincule destinos e peças do acervo e acompanhe laudos de saída e retorno."
+    >
+      <button type="button" class="btn btn-primary" (click)="abrirFormulario()">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nova exposição
+      </button>
+    </app-page-header>
 
-    <section class="row g-3" *ngIf="!carregando">
-      <div class="col-12" *ngIf="exposicoes.length === 0"><div class="card card-body text-center py-5"><h2 class="h5">Nenhuma exposição cadastrada</h2><p class="text-secondary mb-0">Crie uma exposição para associar destino, período e peças.</p></div></div>
-      <article class="col-lg-6" *ngFor="let exposicao of exposicoes">
-        <div class="card h-100 shadow-sm"><div class="card-body">
-          <div class="d-flex justify-content-between gap-3"><div><span class="badge text-bg-light">{{ exposicao.status }}</span><h2 class="h5 mt-2">{{ exposicao.titulo }}</h2></div><span class="text-secondary small">#{{ exposicao.id }}</span></div>
-          <p class="mb-1"><i class="bi bi-geo-alt me-2"></i>{{ exposicao.destino }}</p>
-          <p class="text-secondary small">{{ exposicao.inicio | date:'dd/MM/yyyy' }}<span *ngIf="exposicao.fim"> — {{ exposicao.fim | date:'dd/MM/yyyy' }}</span></p>
-          <p *ngIf="exposicao.descricao" class="text-secondary">{{ exposicao.descricao }}</p>
-          <h3 class="h6">Peças ({{ exposicao.itens.length }})</h3>
-          <div class="d-flex flex-wrap gap-2"><span class="badge rounded-pill text-bg-light" *ngFor="let item of exposicao.itens">{{ item }}</span><span *ngIf="!exposicao.itens.length" class="text-secondary small">Nenhuma peça vinculada</span></div>
-          <div class="d-flex justify-content-end gap-2 mt-3" *ngIf="exposicao.status === 'Planejada' || exposicao.status === 'Em andamento'"><button class="btn btn-sm btn-outline-primary" *ngIf="exposicao.status === 'Planejada'" (click)="alterarStatus(exposicao, 'Em andamento')">Iniciar exposição</button><button class="btn btn-sm btn-outline-secondary" *ngIf="exposicao.status === 'Em andamento'" (click)="alterarStatus(exposicao, 'Concluída')">Encerrar</button></div>
-        </div></div>
+    <app-feedback-banner
+      [erro]="erro"
+      [sucesso]="sucesso"
+      [carregando]="carregando"
+      textoCarregamento="Carregando exposições, destinos e laudos..."
+      (limparErro)="erro = ''"
+      (limparSucesso)="sucesso = ''"
+    ></app-feedback-banner>
+
+    <!-- Indicadores das exposições -->
+    <section class="mm-kpi-grid mb-4">
+      <article class="mm-kpi-card is-primary">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Total de exposições</span>
+          <span class="mm-kpi-icon"><i class="bi bi-easel2"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ exposicoes.length }}</div>
+        <div class="mm-kpi-meta">Atividades do tipo Exposição</div>
       </article>
+
+      <article class="mm-kpi-card is-gold">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Em andamento</span>
+          <span class="mm-kpi-icon"><i class="bi bi-play-circle"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalEmAndamento }}</div>
+        <div class="mm-kpi-meta">Peças atualmente em exibição</div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Planejadas</span>
+          <span class="mm-kpi-icon"><i class="bi bi-calendar2-check"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalPlanejadas }}</div>
+        <div class="mm-kpi-meta">Aguardando início</div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Concluídas</span>
+          <span class="mm-kpi-icon"><i class="bi bi-check2-circle"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalConcluidas }}</div>
+        <div class="mm-kpi-meta">Encerradas com retorno</div>
+      </article>
+    </section>
+
+    <!-- Filtros -->
+    <section class="mm-panel mb-4">
+      <div class="mm-panel-body py-3">
+        <div class="mm-filters">
+          <div class="mm-search-box">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="busca"
+              placeholder="Buscar exposição, destino, instituição ou peça..."
+              aria-label="Buscar exposições"
+            />
+          </div>
+
+          <select class="form-select expo-select" [(ngModel)]="filtroStatus" aria-label="Filtrar por status">
+            <option value="Todos">Todos os status</option>
+            <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+          </select>
+
+          <select class="form-select expo-select" [(ngModel)]="filtroDestino" aria-label="Filtrar por destino">
+            <option [ngValue]="0">Todos os destinos</option>
+            <option *ngFor="let d of destinos" [ngValue]="d.id_destino">{{ d.nome_local }}</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de exposições -->
+    <section *ngIf="!carregando">
+      <div class="mm-panel" *ngIf="exposicoesFiltradas.length === 0">
+        <div class="mm-empty">
+          <div class="mm-empty-icon"><i class="bi bi-easel2"></i></div>
+          <h3>Nenhuma exposição encontrada</h3>
+          <p>Crie uma exposição associando destino, período previsto e peças do acervo com seus laudos.</p>
+          <button type="button" class="btn btn-primary" (click)="abrirFormulario()">Cadastrar exposição</button>
+        </div>
+      </div>
+
+      <div class="row g-3" *ngIf="exposicoesFiltradas.length > 0">
+        <article class="col-lg-6" *ngFor="let exposicao of exposicoesFiltradas">
+          <div class="mm-panel h-100 d-flex flex-column">
+            <div class="mm-panel-body flex-grow-1 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <app-status-badge [label]="exposicao.status"></app-status-badge>
+                  <app-status-badge *ngIf="exposicao.atrasada" label="Retorno em atraso" tone="danger"></app-status-badge>
+                </div>
+                <span class="text-secondary small fw-semibold">#{{ exposicao.id }}</span>
+              </div>
+
+              <h2 class="h4 mb-2">{{ exposicao.titulo }}</h2>
+
+              <p class="mb-2 small text-dark">
+                <i class="bi bi-geo-alt text-primary me-1"></i>
+                <strong>{{ exposicao.destino }}</strong>
+                <span class="text-secondary" *ngIf="exposicao.instituicao"> · {{ exposicao.instituicao }}</span>
+              </p>
+
+              <div class="expo-datas mb-3">
+                <div>
+                  <span class="expo-data-label">Início</span>
+                  <strong>{{ exposicao.inicio | date:'dd/MM/yyyy':'':'pt-BR' }}</strong>
+                </div>
+                <div>
+                  <span class="expo-data-label">Término previsto</span>
+                  <strong>{{ exposicao.fimPrevisto ? (exposicao.fimPrevisto | date:'dd/MM/yyyy':'':'pt-BR') : 'Não definido' }}</strong>
+                </div>
+                <div>
+                  <span class="expo-data-label">Término real</span>
+                  <strong>{{ exposicao.fimReal ? (exposicao.fimReal | date:'dd/MM/yyyy':'':'pt-BR') : 'Pendente' }}</strong>
+                </div>
+              </div>
+
+              <p *ngIf="exposicao.descricao" class="text-secondary small mb-3">
+                {{ exposicao.descricao }}
+              </p>
+
+              <div class="mt-auto">
+                <h3 class="h6 mb-2">Peças relacionadas ({{ exposicao.itens.length }})</h3>
+                <div class="d-flex flex-wrap gap-2 mb-3" *ngIf="exposicao.itens.length > 0">
+                  <div class="expo-item-chip" *ngFor="let item of exposicao.itens">
+                    <strong>{{ item.titulo }}</strong>
+                    <small>
+                      Saída: {{ item.laudo_saida || 'Sem laudo' }}
+                      <span *ngIf="item.laudo_retorno"> · Retorno: {{ item.laudo_retorno }}</span>
+                    </small>
+                  </div>
+                </div>
+                <p *ngIf="exposicao.itens.length === 0" class="text-secondary small mb-3">
+                  Nenhuma peça vinculada a esta exposição.
+                </p>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="abrirLaudos(exposicao)"
+                    [disabled]="exposicao.itens.length === 0"
+                  >
+                    Laudos
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="editar(exposicao)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    *ngIf="exposicao.status === 'Planejada'"
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    (click)="alterarStatus(exposicao, 'Em andamento')"
+                  >
+                    Iniciar
+                  </button>
+                  <button
+                    *ngIf="exposicao.status === 'Em andamento'"
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    (click)="alterarStatus(exposicao, 'Concluída')"
+                  >
+                    Encerrar
+                  </button>
+                  <button
+                    *ngIf="exposicao.status === 'Planejada' || exposicao.status === 'Em andamento'"
+                    type="button"
+                    class="btn btn-sm btn-outline-warning"
+                    (click)="alterarStatus(exposicao, 'Cancelada')"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    *ngIf="isAdmin"
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="solicitarExclusao(exposicao)"
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
   </main>
 
-  <div class="modal-overlay" *ngIf="mostrarFormulario" (click)="mostrarFormulario = false">
-    <section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-      <header class="d-flex justify-content-between align-items-start mb-3"><div><span class="text-uppercase text-secondary small">Nova atividade do acervo</span><h2 class="h4">Criar exposição</h2><p class="text-secondary">Escolha um destino cadastrado e ao menos uma peça.</p></div><button class="btn-close" aria-label="Fechar" (click)="mostrarFormulario = false"></button></header>
-      <form [formGroup]="formulario" (ngSubmit)="criarExposicao()">
+  <app-shell-footer></app-shell-footer>
+
+  <!-- MODAL CRIAR / EDITAR EXPOSIÇÃO -->
+  <div class="mm-modal-overlay" *ngIf="mostrarFormulario" (click)="mostrarFormulario = false">
+    <section
+      class="mm-modal mm-modal-lg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalExpo"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="mm-modal-header">
+        <div>
+          <span class="mm-kicker">ATIVIDADE DE EXPOSIÇÃO</span>
+          <h2 id="tituloModalExpo">{{ editandoId ? 'Editar exposição' : 'Nova exposição' }}</h2>
+          <p class="text-secondary small mb-0">Informe destino, período e peças vinculadas com laudo de saída.</p>
+        </div>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="mostrarFormulario = false"></button>
+      </div>
+
+      <form [formGroup]="formulario" (ngSubmit)="salvarExposicao()">
         <div class="row g-3">
-          <div class="col-12"><label class="form-label">Nome da exposição *</label><input class="form-control" formControlName="titulo" maxlength="150"></div>
-          <div class="col-12"><label class="form-label">Destino *</label><select class="form-select" formControlName="id_destino"><option [ngValue]="0" disabled>Selecione</option><option *ngFor="let destino of destinos" [ngValue]="destino.id_destino">{{ destino.nome_local }}</option></select><small *ngIf="!destinos.length" class="text-danger">Cadastre destinos na API antes de criar uma exposição.</small></div>
-          <div class="col-md-6"><label class="form-label">Data de início *</label><input class="form-control" type="date" formControlName="data_inicio"></div>
-          <div class="col-md-6"><label class="form-label">Data prevista de encerramento</label><input class="form-control" type="date" formControlName="data_fim_prevista" [min]="formulario.controls.data_inicio.value"></div>
-          <div class="col-12"><label class="form-label">Descrição</label><textarea class="form-control" rows="2" formControlName="descricao"></textarea></div>
+          <div class="col-md-8">
+            <label for="expo-titulo" class="form-label">Nome da exposição *</label>
+            <input
+              id="expo-titulo"
+              class="form-control"
+              formControlName="titulo"
+              maxlength="150"
+              [class.is-invalid]="formulario.controls.titulo.touched && formulario.controls.titulo.invalid"
+            />
+            <span class="mm-field-error" *ngIf="formulario.controls.titulo.touched && formulario.controls.titulo.invalid">
+              Informe de 3 a 150 caracteres.
+            </span>
+          </div>
+
+          <div class="col-md-4">
+            <label for="expo-status" class="form-label">Status *</label>
+            <select id="expo-status" class="form-select" formControlName="status">
+              <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label for="expo-destino" class="form-label">Destino *</label>
+            <select id="expo-destino" class="form-select" formControlName="id_destino">
+              <option [ngValue]="0" disabled>Selecione um destino cadastrado</option>
+              <option *ngFor="let destino of destinos" [ngValue]="destino.id_destino">
+                {{ destino.nome_local }} — {{ destino.cidade }}
+              </option>
+            </select>
+            <small *ngIf="!destinos.length" class="text-danger">
+              Cadastre destinos em <a routerLink="/cadastros">Cadastros</a> antes de criar uma exposição.
+            </small>
+          </div>
+
+          <div class="col-md-4">
+            <label for="expo-inicio" class="form-label">Data de início *</label>
+            <input id="expo-inicio" class="form-control" type="date" formControlName="data_inicio" />
+          </div>
+
+          <div class="col-md-4">
+            <label for="expo-fim-prev" class="form-label">Término previsto</label>
+            <input
+              id="expo-fim-prev"
+              class="form-control"
+              type="date"
+              formControlName="data_fim_prevista"
+              [min]="formulario.controls.data_inicio.value"
+            />
+          </div>
+
+          <div class="col-md-4">
+            <label for="expo-fim-real" class="form-label">Término real</label>
+            <input
+              id="expo-fim-real"
+              class="form-control"
+              type="date"
+              formControlName="data_fim_real"
+              [min]="formulario.controls.data_inicio.value"
+            />
+          </div>
+
+          <div class="col-12">
+            <label for="expo-desc" class="form-label">Descrição</label>
+            <textarea id="expo-desc" class="form-control" rows="2" formControlName="descricao"></textarea>
+          </div>
         </div>
-        <hr><div class="d-flex justify-content-between"><h3 class="h6">Peças disponíveis *</h3><span>{{ itensSelecionados.length }} selecionadas</span></div>
-        <div class="seletor-itens" *ngIf="itensDisponiveis.length">
-          <label class="seletor-item" *ngFor="let item of itensDisponiveis"><input type="checkbox" [checked]="itensSelecionados.includes(item.id_item)" (change)="alternarItem(item.id_item, $any($event.target).checked)"><span><strong>{{ item.titulo }}</strong><small>{{ item.estado_conservacao || 'Conservação não informada' }}</small></span></label>
+
+        <hr class="my-4" />
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="h6 mb-0">Peças relacionadas *</h3>
+          <span class="badge text-bg-light border">{{ itensSelecionados.length }} selecionadas</span>
         </div>
-        <p *ngIf="!itensDisponiveis.length" class="text-secondary">Cadastre peças no acervo antes de criar a exposição.</p>
-        <div class="alert alert-danger mt-3" *ngIf="erro">{{ erro }}</div>
-        <footer class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="mostrarFormulario = false">Cancelar</button><button class="btn btn-primary" [disabled]="formulario.invalid || !itensSelecionados.length || salvando">{{ salvando ? 'Salvando...' : 'Criar exposição' }}</button></footer>
+
+        <div class="seletor-itens" *ngIf="itensParaSelecao.length > 0">
+          <div class="seletor-item" *ngFor="let item of itensParaSelecao">
+            <label class="d-flex align-items-center gap-2 flex-grow-1 m-0 cursor-pointer">
+              <input
+                type="checkbox"
+                [checked]="itensSelecionados.includes(item.id_item)"
+                (change)="alternarItem(item.id_item, $any($event.target).checked)"
+              />
+              <span>
+                <strong class="d-block">{{ item.titulo }}</strong>
+                <small class="text-secondary">{{ item.estado_conservacao || 'Conservação não informada' }}</small>
+              </span>
+            </label>
+
+            <input
+              *ngIf="itensSelecionados.includes(item.id_item)"
+              type="text"
+              class="form-control form-control-sm laudo-input"
+              [(ngModel)]="laudosSaidaForm[item.id_item]"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Laudo de saída"
+              aria-label="Laudo de saída"
+            />
+          </div>
+        </div>
+
+        <p *ngIf="!itensParaSelecao.length" class="text-secondary small">
+          Cadastre peças disponíveis no acervo antes de criar a exposição.
+        </p>
+
+        <div class="alert alert-danger mt-3 mb-0" *ngIf="erro">{{ erro }}</div>
+
+        <div class="mm-modal-footer">
+          <button type="button" class="btn btn-light" (click)="mostrarFormulario = false">Cancelar</button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="formulario.invalid || !itensSelecionados.length || salvando"
+          >
+            {{ salvando ? 'Salvando...' : (editandoId ? 'Salvar alterações' : 'Criar exposição') }}
+          </button>
+        </div>
       </form>
     </section>
   </div>
+
+  <!-- MODAL LAUDOS DE SAÍDA E RETORNO -->
+  <div class="mm-modal-overlay" *ngIf="exposicaoLaudos" (click)="exposicaoLaudos = null">
+    <section
+      class="mm-modal mm-modal-lg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloLaudosExpo"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="mm-modal-header">
+        <div>
+          <span class="mm-kicker">CONSERVAÇÃO NA EXPOSIÇÃO</span>
+          <h2 id="tituloLaudosExpo">{{ exposicaoLaudos.titulo }}</h2>
+          <p class="text-secondary small mb-0">Consulte e atualize o laudo de saída e o laudo de retorno de cada peça.</p>
+        </div>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="exposicaoLaudos = null"></button>
+      </div>
+
+      <div class="laudo-card" *ngFor="let item of exposicaoLaudos.itens">
+        <strong class="d-block mb-2">{{ item.titulo }}</strong>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label">Laudo de saída</label>
+            <textarea
+              class="form-control"
+              rows="2"
+              [(ngModel)]="item.laudo_saida"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Condição registrada na saída"
+            ></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Laudo de retorno</label>
+            <textarea
+              class="form-control"
+              rows="2"
+              [(ngModel)]="item.laudo_retorno"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Condição registrada no retorno"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="mm-modal-footer">
+        <button type="button" class="btn btn-light" (click)="exposicaoLaudos = null">Fechar</button>
+        <button type="button" class="btn btn-primary" [disabled]="salvando" (click)="salvarLaudos()">
+          {{ salvando ? 'Salvando...' : 'Salvar laudos' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <app-confirm-dialog
+    [aberto]="exposicaoExcluir !== null"
+    titulo="Excluir exposição"
+    [mensagem]="'Confirmar a exclusão da exposição “' + (exposicaoExcluir?.titulo || '') + '”?'"
+    [carregando]="excluindo"
+    (cancelar)="exposicaoExcluir = null"
+    (confirmar)="confirmarExclusao()"
+  ></app-confirm-dialog>
 </div>
-
-

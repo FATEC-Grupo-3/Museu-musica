@@ -1,0 +1,99 @@
+<header class="mm-topbar no-print">
+  <div class="mm-topbar-inner">
+    <a class="mm-brand" routerLink="/dashboard" (click)="fecharMenus()">
+      <span class="mm-brand-symbol" aria-hidden="true">M</span>
+      <span class="mm-brand-text">
+        <strong>Museu da Música</strong>
+        <small>GESTÃO DE ACERVO · ITU</small>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="mm-menu-toggle d-lg-none"
+      [attr.aria-expanded]="menuAberto"
+      aria-label="Abrir menu de navegação"
+      (click)="alternarMenu()"
+    >
+      <i class="bi" [class.bi-list]="!menuAberto" [class.bi-x-lg]="menuAberto"></i>
+    </button>
+
+    <nav class="mm-nav" [class.is-open]="menuAberto" aria-label="Navegação principal">
+      <a
+        *ngFor="let item of navPrincipal"
+        class="mm-nav-link"
+        [routerLink]="item.route"
+        routerLinkActive="is-active"
+        (click)="fecharMenus()"
+      >
+        <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+        <span>{{ item.label }}</span>
+      </a>
+
+      <div class="mm-nav-dropdown d-none d-lg-block" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="mm-nav-link mm-dropdown-trigger"
+          [attr.aria-expanded]="gestaoAberta"
+          (click)="alternarGestao($event)"
+        >
+          <i class="bi bi-sliders2" aria-hidden="true"></i>
+          <span>Administração</span>
+          <i class="bi bi-chevron-down mm-chevron" aria-hidden="true"></i>
+        </button>
+
+        <div class="mm-dropdown-menu" *ngIf="gestaoAberta" role="menu">
+          <a
+            *ngFor="let sub of navGestao"
+            class="mm-dropdown-item"
+            [routerLink]="sub.route"
+            routerLinkActive="is-active"
+            role="menuitem"
+            (click)="fecharMenus()"
+          >
+            <i class="bi {{ sub.icon }}" aria-hidden="true"></i>
+            <span>{{ sub.label }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mm-mobile-section d-lg-none">
+        <span class="mm-mobile-label">Administração</span>
+        <a
+          *ngFor="let sub of navGestao"
+          class="mm-nav-link"
+          [routerLink]="sub.route"
+          routerLinkActive="is-active"
+          (click)="fecharMenus()"
+        >
+          <i class="bi {{ sub.icon }}" aria-hidden="true"></i>
+          <span>{{ sub.label }}</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="mm-user-area">
+      <div class="mm-user-badge">
+        <div class="mm-avatar" aria-hidden="true">{{ inicial }}</div>
+        <div class="mm-user-meta">
+          <strong>{{ sessao.nome }}</strong>
+          <small>
+            <span class="mm-role-dot" [class.is-admin]="isAdmin"></span>
+            {{ sessao.cargo }}
+          </small>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm mm-logout-btn"
+        (click)="sair()"
+        title="Encerrar sessão"
+        aria-label="Sair do sistema"
+      >
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="d-none d-sm-inline">Sair</span>
+      </button>
+    </div>
+  </div>
+</header>

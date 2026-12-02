@@ -1,602 +1,689 @@
-﻿
-<div class="pagina-movimentacoes">
+<div class="mm-shell">
+  <app-shell-header></app-shell-header>
 
-  <!-- MENU SUPERIOR -->
-  <header class="topbar">
-    <div class="topbar-conteudo">
-
-      <a routerLink="/dashboard" class="marca">
-        <span class="marca-simbolo">
-          <i class="bi bi-music-note-beamed"></i>
-        </span>
-
-        <span>
-          <strong>Museu da MÃºsica</strong>
-          <small>GESTÃƒO DE ACERVO</small>
-        </span>
-      </a>
-
-      <nav class="menu-principal">
-        <a routerLink="/dashboard" class="nav-link">
-          VisÃ£o geral
-        </a>
-
-        <a routerLink="/acervo" class="nav-link">
-          Acervo
-        </a>
-
-        <a routerLink="/movimentacoes" class="nav-link ativo">
-          MovimentaÃ§Ãµes
-        </a>
-
-        <a routerLink="/exposicoes" class="nav-link">
-          ExposiÃ§Ãµes
-        </a>
-
-        <a routerLink="/responsaveis" class="nav-link">
-          ResponsÃ¡veis
-        </a>
-              <a routerLink="/atividades" class="nav-link">Atividades</a>
-        <a routerLink="/cadastros" class="nav-link">Cadastros</a>
-      </nav>
-
-      <div class="usuario-menu">
-        <div class="usuario-avatar">
-          {{ usuario.nome.charAt(0).toUpperCase() }}
-        </div>
-
-        <div class="usuario-info">
-          <strong>{{ usuario.nome }}</strong>
-          <small>{{ usuario.cargo }}</small>
-        </div>
-
-        <button
-          type="button"
-          class="btn-sair"
-          title="Sair"
-          (click)="sair()"
-        >
-          <i class="bi bi-box-arrow-right"></i>
-        </button>
-      </div>
-
-    </div>
-  </header>
-
-  <!-- CONTEÃšDO -->
-  <main class="conteudo">
-
-    <div class="alert alert-danger" *ngIf="erroApi">{{ erroApi }}</div>
-    <div class="alert alert-info" *ngIf="carregando">Carregando dados da API...</div>
-
-    <section class="titulo-pagina">
-      <div>
-        <span class="subtitulo">CONTROLE DO ACERVO</span>
-        <h1>MovimentaÃ§Ãµes</h1>
-        <p>
-          Gerencie as saÃ­das, transferÃªncias e retornos das peÃ§as do museu.
-        </p>
-      </div>
-
-      <button
-        type="button"
-        class="btn-nova-movimentacao"
-        (click)="abrirFormulario()"
-      >
-        <i class="bi bi-plus-lg"></i>
-        Nova movimentaÃ§Ã£o
-      </button>
-    </section>
-
-    <!-- INDICADORES -->
-    <section class="indicadores">
-
-      <article class="indicador-card">
-        <div class="indicador-icone azul">
-          <i class="bi bi-arrow-left-right"></i>
-        </div>
-        <div>
-          <span>Total de movimentaÃ§Ãµes</span>
-          <strong>{{ totalMovimentacoes }}</strong>
-        </div>
-      </article>
-
-      <article class="indicador-card">
-        <div class="indicador-icone dourado">
-          <i class="bi bi-box-arrow-up-right"></i>
-        </div>
-        <div>
-          <span>SaÃ­das registradas</span>
-          <strong>{{ totalSaidas }}</strong>
-        </div>
-      </article>
-
-      <article class="indicador-card">
-        <div class="indicador-icone laranja">
-          <i class="bi bi-clock-history"></i>
-        </div>
-        <div>
-          <span>Em andamento</span>
-          <strong>{{ totalEmAndamento }}</strong>
-        </div>
-      </article>
-
-      <article class="indicador-card">
-        <div class="indicador-icone verde">
-          <i class="bi bi-check-circle"></i>
-        </div>
-        <div>
-          <span>ConcluÃ­das</span>
-          <strong>{{ totalConcluidas }}</strong>
-        </div>
-      </article>
-
-    </section>
-
-    <!-- HISTÃ“RICO -->
-    <section class="historico-card">
-
-      <div class="historico-cabecalho">
-        <div>
-          <h2>HistÃ³rico de movimentaÃ§Ãµes</h2>
-          <p>Acompanhe os registros de saÃ­da e retorno das peÃ§as.</p>
-        </div>
-      </div>
-
-      <!-- FILTROS -->
-      <div class="filtros">
-
-        <div class="campo-pesquisa">
-          <i class="bi bi-search"></i>
-
-          <input
-            type="text"
-            [(ngModel)]="pesquisa"
-            placeholder="Pesquisar cÃ³digo, peÃ§a, destino ou responsÃ¡vel..."
-          >
-        </div>
-
-        <select
-          class="form-select filtro-select"
-          [(ngModel)]="filtroTipo"
-        >
-          <option value="Todos">Todos os tipos</option>
-          <option value="ExposiÃ§Ã£o">ExposiÃ§Ã£o</option>
-          <option value="EmprÃ©stimo">EmprÃ©stimo</option>
-          <option value="RestauraÃ§Ã£o">RestauraÃ§Ã£o</option>
-          <option value="ManutenÃ§Ã£o">ManutenÃ§Ã£o</option>
-          <option value="Outro">Outro</option>
-        </select>
-
-        <select
-          class="form-select filtro-select"
-          [(ngModel)]="filtroSituacao"
-        >
-          <option value="Todas">Todas as situaÃ§Ãµes</option>
-          <option value="Em andamento">Em andamento</option>
-          <option value="ConcluÃ­da">ConcluÃ­da</option>
-          <option value="Planejada">Planejada</option>
-          <option value="Cancelada">Cancelada</option>
-        </select>
-
-      </div>
-
-      <!-- TABELA -->
-      <div class="tabela-container">
-
-        <table class="tabela-movimentacoes">
-
-          <thead>
-            <tr>
-              <th>CÃ“DIGO</th>
-              <th>MOVIMENTAÃ‡ÃƒO</th>
-              <th>DESTINO</th>
-              <th>RESPONSÃVEL</th>
-              <th>SAÃDA</th>
-              <th>RETORNO PREVISTO</th>
-              <th>SITUAÃ‡ÃƒO</th>
-              <th></th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            <tr *ngFor="let mov of movimentacoesFiltradas">
-
-              <td>
-                <strong class="codigo">{{ mov.codigo }}</strong>
-              </td>
-
-              <td>
-                <strong>{{ mov.tipo }}</strong>
-                <small class="texto-secundario">
-                  {{ mov.itens.length }}
-                  {{ mov.itens.length === 1 ? 'peÃ§a' : 'peÃ§as' }}
-                </small>
-              </td>
-
-              <td>{{ mov.destino }}</td>
-
-              <td>{{ mov.responsavel }}</td>
-
-              <td>{{ mov.dataSaida | date:'dd/MM/yyyy':'':'pt-BR' }}</td>
-
-              <td>
-                <span *ngIf="mov.dataRetornoPrevista">
-                  {{ mov.dataRetornoPrevista | date:'dd/MM/yyyy':'':'pt-BR' }}
-                </span>
-                <span *ngIf="!mov.dataRetornoPrevista">NÃ£o definida</span>
-              </td>
-
-              <td>
-                <span
-                  class="status"
-                  [class.status-andamento]="mov.situacao === 'Em andamento'"
-                  [class.status-concluida]="mov.situacao === 'Concluída'"
-                >
-                  {{ mov.situacao }}
-                </span>
-              </td>
-
-              <td>
-                <button
-                  *ngIf="mov.situacao === 'Em andamento'"
-                  type="button"
-                  class="btn-retorno"
-                  (click)="abrirRetorno(mov)"
-                >
-                  Registrar retorno
-                </button>
-
-                <span
-                  *ngIf="mov.situacao === 'Concluída'"
-                  class="retorno-concluido"
-                >
-                  <i class="bi bi-check2"></i>
-                  Finalizada
-                </span>
-              </td>
-
-            </tr>
-
-            <tr *ngIf="movimentacoesFiltradas.length === 0">
-              <td colspan="8">
-                <div class="estado-vazio">
-                  <i class="bi bi-arrow-left-right"></i>
-                  <h3>Nenhuma movimentaÃ§Ã£o encontrada</h3>
-                  <p>
-                    NÃ£o hÃ¡ registros para os filtros selecionados.
-                    Comece registrando uma nova movimentaÃ§Ã£o.
-                  </p>
-
-                  <button
-                    type="button"
-                    class="btn-nova-movimentacao"
-                    (click)="abrirFormulario()"
-                  >
-                    <i class="bi bi-plus-lg"></i>
-                    Registrar movimentaÃ§Ã£o
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
-
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- POPUP DE NOVA MOVIMENTAÃ‡ÃƒO -->
-  <div
-    class="modal-overlay"
-    *ngIf="mostrarFormulario"
-    (click)="cancelarCadastro()"
-  >
-
-    <section
-      class="modal-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="tituloModal"
-      (click)="$event.stopPropagation()"
+  <main class="mm-main">
+    <app-page-header
+      kicker="CONTROLE DE ENTRADA E SAÍDA"
+      titulo="Movimentações do acervo"
+      descricao="Acompanhe saídas, destinos externos, atividades planejadas ou em andamento e o retorno das peças."
     >
+      <button type="button" class="btn btn-primary" (click)="abrirFormulario()">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nova movimentação
+      </button>
+    </app-page-header>
 
-      <header class="modal-header">
-        <div>
-          <span class="modal-etiqueta">CONTROLE DO ACERVO</span>
-          <h2 id="tituloModal">Nova movimentaÃ§Ã£o</h2>
-          <p>Informe os dados e selecione as peÃ§as que serÃ£o movimentadas.</p>
+    <app-feedback-banner
+      [erro]="erroApi"
+      [sucesso]="sucesso"
+      [carregando]="carregando"
+      aviso="O sistema utiliza as tabelas ATIVIDADE, ATIVIDADE_ITEM e DESTINO. Como ATIVIDADE não possui chave estrangeira para RESPONSAVEL no banco atual, o nome do responsável é registrado apenas como observação descritiva quando informado."
+      textoCarregamento="Carregando movimentações, destinos e peças..."
+      (limparErro)="erroApi = ''"
+      (limparSucesso)="sucesso = ''"
+    ></app-feedback-banner>
+
+    <!-- Indicadores reais -->
+    <section class="mm-kpi-grid mb-4">
+      <article class="mm-kpi-card is-primary">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Total de atividades</span>
+          <span class="mm-kpi-icon"><i class="bi bi-arrow-left-right"></i></span>
         </div>
+        <div class="mm-kpi-value">{{ totalMovimentacoes }}</div>
+        <div class="mm-kpi-meta">{{ totalPlanejadas }} planejadas</div>
+      </article>
+
+      <article class="mm-kpi-card is-gold">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Peças fora do museu</span>
+          <span class="mm-kpi-icon"><i class="bi bi-box-arrow-up-right"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ itensForaDoMuseu.length }}</div>
+        <div class="mm-kpi-meta">{{ itensDisponiveis.length }} peças disponíveis no museu</div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Em andamento</span>
+          <span class="mm-kpi-icon"><i class="bi bi-clock-history"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalEmAndamento }}</div>
+        <div class="mm-kpi-meta">Aguardando registro de retorno</div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Concluídas</span>
+          <span class="mm-kpi-icon"><i class="bi bi-check-circle"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalConcluidas }}</div>
+        <div class="mm-kpi-meta">Retorno registrado no acervo</div>
+      </article>
+    </section>
+
+    <!-- Abas de visualização clara -->
+    <section class="mm-panel">
+      <div class="mm-tabs px-3 pt-2" role="tablist">
+        <button
+          type="button"
+          class="mm-tab"
+          role="tab"
+          [class.is-active]="abaAtiva === 'movimentacoes'"
+          [attr.aria-selected]="abaAtiva === 'movimentacoes'"
+          (click)="abaAtiva = 'movimentacoes'"
+        >
+          <i class="bi bi-list-ul me-1"></i>
+          Todas as movimentações ({{ movimentacoes.length }})
+        </button>
 
         <button
           type="button"
-          class="modal-fechar"
-          (click)="cancelarCadastro()"
+          class="mm-tab"
+          role="tab"
+          [class.is-active]="abaAtiva === 'externos'"
+          [attr.aria-selected]="abaAtiva === 'externos'"
+          (click)="abaAtiva = 'externos'"
         >
-          &times;
+          <i class="bi bi-box-arrow-up-right me-1"></i>
+          Peças em atividades externas ({{ itensForaDoMuseu.length }})
         </button>
-      </header>
 
-      <form #formMovimentacao="ngForm"
-        (ngSubmit)="adicionarMovimentacao()">
+        <button
+          type="button"
+          class="mm-tab"
+          role="tab"
+          [class.is-active]="abaAtiva === 'no-museu'"
+          [attr.aria-selected]="abaAtiva === 'no-museu'"
+          (click)="abaAtiva = 'no-museu'"
+        >
+          <i class="bi bi-bank me-1"></i>
+          Disponíveis no museu ({{ itensDisponiveis.length }})
+        </button>
+      </div>
 
-        <h3 class="secao-formulario">InformaÃ§Ãµes da movimentaÃ§Ã£o</h3>
-
-        <div class="row g-3">
-
-          <div class="col-md-6">
-            <label class="form-label">Tipo de movimentaÃ§Ã£o *</label>
+      <!-- ABA 1: TODAS AS MOVIMENTAÇÕES -->
+      <ng-container *ngIf="abaAtiva === 'movimentacoes'">
+        <div class="p-3 p-md-4 border-bottom">
+          <div class="mm-filters">
+            <div class="mm-search-box">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="pesquisa"
+                (ngModelChange)="aoAlterarFiltro()"
+                placeholder="Pesquisar código, peça, destino ou responsável..."
+                aria-label="Pesquisar movimentações"
+              />
+            </div>
 
             <select
-              class="form-select"
-              name="tipo"
-              [(ngModel)]="novaMovimentacao.tipo"
-              required
+              class="form-select mov-select"
+              [(ngModel)]="filtroTipo"
+              (ngModelChange)="aoAlterarFiltro()"
+              aria-label="Filtrar por tipo"
             >
+              <option value="Todos">Todos os tipos</option>
+              <option value="Exposição">Exposição</option>
+              <option value="Empréstimo">Empréstimo</option>
+              <option value="Restauração">Restauração</option>
+              <option value="Manutenção">Manutenção</option>
+              <option value="Outro">Outro</option>
+            </select>
+
+            <select
+              class="form-select mov-select"
+              [(ngModel)]="filtroSituacao"
+              (ngModelChange)="aoAlterarFiltro()"
+              aria-label="Filtrar por situação"
+            >
+              <option value="Todas">Todas as situações</option>
+              <option value="Planejada">Planejada</option>
+              <option value="Em andamento">Em andamento</option>
+              <option value="Concluída">Concluída</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+
+            <input
+              type="date"
+              class="form-control mov-date"
+              [(ngModel)]="periodoInicio"
+              (ngModelChange)="aoAlterarFiltro()"
+              aria-label="Data de saída inicial"
+              title="Saída a partir de"
+            />
+            <input
+              type="date"
+              class="form-control mov-date"
+              [(ngModel)]="periodoFim"
+              (ngModelChange)="aoAlterarFiltro()"
+              aria-label="Data de saída final"
+              title="Saída até"
+            />
+
+            <button
+              type="button"
+              class="btn btn-light btn-sm"
+              *ngIf="pesquisa || filtroTipo !== 'Todos' || filtroSituacao !== 'Todas' || periodoInicio || periodoFim"
+              (click)="limparFiltros()"
+            >
+              Limpar
+            </button>
+          </div>
+        </div>
+
+        <div class="mm-empty" *ngIf="!carregando && movimentacoesFiltradas.length === 0">
+          <div class="mm-empty-icon"><i class="bi bi-arrow-left-right"></i></div>
+          <h3>Nenhuma movimentação encontrada</h3>
+          <p>Não há registros para os filtros selecionados ou nenhuma movimentação foi cadastrada ainda.</p>
+          <button type="button" class="btn btn-primary" (click)="abrirFormulario()">
+            Registrar movimentação
+          </button>
+        </div>
+
+        <div class="table-responsive" *ngIf="!carregando && movimentacoesFiltradas.length > 0">
+          <table class="table mm-table">
+            <thead>
+              <tr>
+                <th>Código / Tipo</th>
+                <th>Destino</th>
+                <th>Peças</th>
+                <th>Saída</th>
+                <th>Retorno previsto / real</th>
+                <th>Situação</th>
+                <th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let mov of movimentacoesPaginadas">
+                <td>
+                  <strong class="text-primary">{{ mov.codigo }}</strong>
+                  <small class="d-block text-secondary">{{ mov.tipo }} · {{ mov.titulo }}</small>
+                </td>
+                <td>
+                  <strong>{{ mov.destino }}</strong>
+                  <small class="d-block text-secondary" *ngIf="mov.instituicao">{{ mov.instituicao }}</small>
+                </td>
+                <td>
+                  <span>{{ mov.itens.length }} {{ mov.itens.length === 1 ? 'peça' : 'peças' }}</span>
+                  <small class="d-block text-secondary" *ngIf="mov.itens.length > 0">
+                    {{ mov.itens[0].nomeItem }}<span *ngIf="mov.itens.length > 1"> +{{ mov.itens.length - 1 }}</span>
+                  </small>
+                </td>
+                <td>{{ mov.dataSaida | date:'dd/MM/yyyy':'':'pt-BR' }}</td>
+                <td>
+                  <span *ngIf="mov.dataRetornoReal" class="text-success fw-medium">
+                    Real: {{ mov.dataRetornoReal | date:'dd/MM/yyyy':'':'pt-BR' }}
+                  </span>
+                  <span *ngIf="!mov.dataRetornoReal && mov.dataRetornoPrevista">
+                    Prev.: {{ mov.dataRetornoPrevista | date:'dd/MM/yyyy':'':'pt-BR' }}
+                  </span>
+                  <span *ngIf="!mov.dataRetornoReal && !mov.dataRetornoPrevista" class="text-secondary">
+                    Não definida
+                  </span>
+                </td>
+                <td>
+                  <div class="d-flex flex-column gap-1 align-items-start">
+                    <app-status-badge [label]="mov.situacao"></app-status-badge>
+                    <app-status-badge *ngIf="mov.atrasada" label="Atrasada" tone="danger"></app-status-badge>
+                  </div>
+                </td>
+                <td class="text-end text-nowrap">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary me-1"
+                    (click)="abrirDetalhes(mov)"
+                  >
+                    Laudos / Detalhes
+                  </button>
+                  <button
+                    *ngIf="mov.situacao === 'Planejada'"
+                    type="button"
+                    class="btn btn-sm btn-outline-primary me-1"
+                    (click)="iniciarMovimentacao(mov)"
+                  >
+                    Iniciar
+                  </button>
+                  <button
+                    *ngIf="mov.situacao === 'Em andamento'"
+                    type="button"
+                    class="btn btn-sm btn-primary me-1"
+                    (click)="abrirRetorno(mov)"
+                  >
+                    Registrar retorno
+                  </button>
+                  <button
+                    *ngIf="mov.situacao === 'Planejada' || mov.situacao === 'Em andamento'"
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="solicitarCancelamento(mov)"
+                  >
+                    Cancelar
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <app-pagination
+          [totalItens]="movimentacoesFiltradas.length"
+          [paginaAtual]="paginaAtual"
+          [itensPorPagina]="itensPorPagina"
+          (paginaChange)="paginaAtual = $event"
+        ></app-pagination>
+      </ng-container>
+
+      <!-- ABA 2: PEÇAS EM ATIVIDADES EXTERNAS -->
+      <ng-container *ngIf="abaAtiva === 'externos'">
+        <div class="mm-empty" *ngIf="itensForaDoMuseu.length === 0">
+          <div class="mm-empty-icon"><i class="bi bi-check2-circle"></i></div>
+          <h3>Todas as peças estão no museu</h3>
+          <p>Não há nenhum item vinculado a atividades com status “Em andamento” no momento.</p>
+        </div>
+
+        <div class="table-responsive" *ngIf="itensForaDoMuseu.length > 0">
+          <table class="table mm-table">
+            <thead>
+              <tr>
+                <th>Peça</th>
+                <th>Atividade vinculada</th>
+                <th>Destino</th>
+                <th>Saída</th>
+                <th>Retorno previsto</th>
+                <th>Laudo de saída</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ext of itensForaDoMuseu">
+                <td>
+                  <strong>{{ ext.nomeItem }}</strong>
+                  <small class="d-block text-secondary">{{ ext.categoria }}</small>
+                </td>
+                <td>
+                  <strong>{{ ext.tituloAtividade }}</strong>
+                  <small class="d-block text-secondary">{{ ext.codigoAtividade }} · {{ ext.tipoAtividade }}</small>
+                </td>
+                <td>
+                  <strong>{{ ext.destino }}</strong>
+                  <small class="d-block text-secondary" *ngIf="ext.instituicao">{{ ext.instituicao }}</small>
+                </td>
+                <td>{{ ext.dataInicio | date:'dd/MM/yyyy':'':'pt-BR' }}</td>
+                <td>
+                  <span *ngIf="ext.dataRetornoPrevista">{{ ext.dataRetornoPrevista | date:'dd/MM/yyyy':'':'pt-BR' }}</span>
+                  <span *ngIf="!ext.dataRetornoPrevista" class="text-secondary">Não definida</span>
+                  <app-status-badge *ngIf="ext.atrasada" label="Atrasada" tone="danger" class="ms-1"></app-status-badge>
+                </td>
+                <td>{{ ext.laudoSaida }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+
+      <!-- ABA 3: PEÇAS NO MUSEU -->
+      <ng-container *ngIf="abaAtiva === 'no-museu'">
+        <div class="mm-empty" *ngIf="itensDisponiveis.length === 0">
+          <div class="mm-empty-icon"><i class="bi bi-inbox"></i></div>
+          <h3>Nenhuma peça disponível no museu</h3>
+          <p>Todas as peças cadastradas estão vinculadas a atividades externas ou ainda não há peças no acervo.</p>
+        </div>
+
+        <div class="table-responsive" *ngIf="itensDisponiveis.length > 0">
+          <table class="table mm-table">
+            <thead>
+              <tr>
+                <th>Peça</th>
+                <th>Categoria</th>
+                <th>Localização</th>
+                <th>Conservação</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of itensDisponiveis">
+                <td><strong>{{ item.nome }}</strong></td>
+                <td>{{ item.categoria }}</td>
+                <td>{{ item.localizacao }}</td>
+                <td><app-status-badge [label]="item.conservacao"></app-status-badge></td>
+                <td><app-status-badge label="No museu"></app-status-badge></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </section>
+  </main>
+
+  <app-shell-footer></app-shell-footer>
+
+  <!-- MODAL NOVA MOVIMENTAÇÃO -->
+  <div class="mm-modal-overlay" *ngIf="mostrarFormulario" (click)="cancelarCadastro()">
+    <section
+      class="mm-modal mm-modal-lg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalMov"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="mm-modal-header">
+        <div>
+          <span class="mm-kicker">CONTROLE DO ACERVO</span>
+          <h2 id="tituloModalMov">Registrar movimentação</h2>
+          <p class="text-secondary small mb-0">Informe destino, período e selecione as peças disponíveis no museu.</p>
+        </div>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelarCadastro()"></button>
+      </div>
+
+      <form #formMovimentacao="ngForm" (ngSubmit)="adicionarMovimentacao()">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="mov-tipo" class="form-label">Tipo de movimentação *</label>
+            <select id="mov-tipo" class="form-select" name="tipo" [(ngModel)]="novaMovimentacao.tipo" required>
               <option value="" disabled>Selecione</option>
-              <option value="ExposiÃ§Ã£o">ExposiÃ§Ã£o</option>
-              <option value="EmprÃ©stimo">EmprÃ©stimo</option>
-              <option value="RestauraÃ§Ã£o">RestauraÃ§Ã£o</option>
-              <option value="ManutenÃ§Ã£o">ManutenÃ§Ã£o</option>
+              <option value="Exposição">Exposição</option>
+              <option value="Empréstimo">Empréstimo</option>
+              <option value="Restauração">Restauração</option>
+              <option value="Manutenção">Manutenção</option>
               <option value="Outro">Outro</option>
             </select>
           </div>
 
-          <div class="col-md-6">
-            <label class="form-label">Destino *</label>
+          <div class="col-md-5">
+            <label for="mov-destino" class="form-label">Destino cadastrado *</label>
+            <select
+              id="mov-destino"
+              class="form-select"
+              name="destinoId"
+              [(ngModel)]="novaMovimentacao.destinoId"
+              required
+            >
+              <option [ngValue]="0" disabled>Selecione um destino</option>
+              <option *ngFor="let destino of destinos" [ngValue]="destino.id_destino">
+                {{ destino.nome_local }}
+              </option>
+            </select>
+            <small class="text-secondary" *ngIf="destinos.length === 0">
+              Cadastre destinos em <a routerLink="/cadastros">Cadastros</a> antes de movimentar peças.
+            </small>
+          </div>
 
-            <select class="form-select" name="destinoId" [(ngModel)]="novaMovimentacao.destinoId" required>
-              <option [ngValue]="0" disabled>Selecione um destino cadastrado</option>
-              <option *ngFor="let destino of destinos" [ngValue]="destino.id_destino">{{ destino.nome_local }}</option>
+          <div class="col-md-3">
+            <label for="mov-status" class="form-label">Status inicial *</label>
+            <select
+              id="mov-status"
+              class="form-select"
+              name="statusInicial"
+              [(ngModel)]="novaMovimentacao.statusInicial"
+              required
+            >
+              <option value="Em andamento">Em andamento</option>
+              <option value="Planejada">Planejada</option>
             </select>
           </div>
 
-          <div class="col-md-6">
-            <label class="form-label">ResponsÃ¡vel *</label>
-
+          <div class="col-md-4">
+            <label for="mov-responsavel" class="form-label">Responsável (observação)</label>
             <input
+              id="mov-responsavel"
               type="text"
               class="form-control"
               name="responsavel"
               [(ngModel)]="novaMovimentacao.responsavel"
-              placeholder="Nome do responsÃ¡vel"
-              required
-            >
+              placeholder="Nome do responsável pela saída"
+            />
           </div>
 
-          <div class="col-md-6">
-            <label class="form-label">Data de saÃ­da *</label>
-
+          <div class="col-md-4">
+            <label for="mov-saida" class="form-label">Data de saída *</label>
             <input
+              id="mov-saida"
               type="date"
               class="form-control"
               name="dataSaida"
               [(ngModel)]="novaMovimentacao.dataSaida"
               required
-            >
+            />
           </div>
 
-          <div class="col-md-6">
-            <label class="form-label">Retorno previsto</label>
-
+          <div class="col-md-4">
+            <label for="mov-retorno" class="form-label">Retorno previsto</label>
             <input
+              id="mov-retorno"
               type="date"
               class="form-control"
               name="dataRetornoPrevista"
               [(ngModel)]="novaMovimentacao.dataRetornoPrevista"
               [min]="novaMovimentacao.dataSaida"
-            >
+            />
           </div>
 
           <div class="col-12">
-            <label class="form-label">ObservaÃ§Ãµes</label>
-
+            <label for="mov-obs" class="form-label">Observações</label>
             <textarea
+              id="mov-obs"
               class="form-control"
               rows="2"
               name="observacao"
               [(ngModel)]="novaMovimentacao.observacao"
-              placeholder="InformaÃ§Ãµes adicionais..."
+              placeholder="Condições de transporte, embalagem ou notas da movimentação..."
             ></textarea>
           </div>
-
         </div>
 
-        <div class="divisor-formulario"></div>
+        <hr class="my-4" />
 
-        <div class="selecao-cabecalho">
+        <div class="d-flex justify-content-between align-items-center mb-2">
           <div>
-            <h3 class="secao-formulario">PeÃ§as da movimentaÃ§Ã£o *</h3>
-            <p>Selecione as peÃ§as disponÃ­veis no museu.</p>
+            <h3 class="h6 mb-0">Peças disponíveis no museu *</h3>
+            <small class="text-secondary">Defina o laudo de conservação na saída para cada peça selecionada.</small>
           </div>
-
-          <span class="contador-selecao">
+          <span class="badge text-bg-light border">
             {{ novaMovimentacao.itensSelecionados.length }} selecionadas
           </span>
         </div>
 
-        <div class="lista-itens">
-
-          <div
-            class="item-selecao"
-            *ngFor="let item of itensDisponiveis"
-          >
-
+        <div class="lista-itens" *ngIf="itensDisponiveis.length > 0">
+          <div class="item-selecao" *ngFor="let item of itensDisponiveis">
             <label class="item-checkbox">
-
               <input
                 type="checkbox"
                 [checked]="itemSelecionado(item.id)"
-                (change)="alternarItem(
-                  item.id,
-                  $any($event.target).checked
-                )"
-              >
-
-              <span class="checkbox-personalizado"></span>
-
-              <span class="item-dados">
+                (change)="alternarItem(item.id, $any($event.target).checked)"
+              />
+              <span>
                 <strong>{{ item.nome }}</strong>
-                <small>
-                  {{ item.categoria }} Â· {{ item.localizacao }}
-                </small>
+                <small class="d-block text-secondary">{{ item.categoria }} · {{ item.localizacao }}</small>
               </span>
-
             </label>
 
-            <div
-              class="estado-saida"
-              *ngIf="itemSelecionado(item.id)"
-            >
-              <label [for]="'estado-' + item.id">
-                Estado na saÃ­da
-              </label>
-
+            <div class="estado-saida" *ngIf="itemSelecionado(item.id)">
               <select
-                [id]="'estado-' + item.id"
                 class="form-select form-select-sm"
                 [ngModel]="novaMovimentacao.estadosSaida[item.id]"
                 (ngModelChange)="novaMovimentacao.estadosSaida[item.id] = $event"
-                [ngModelOptions]="{standalone: true}"
+                [ngModelOptions]="{ standalone: true }"
+                aria-label="Laudo de saída"
               >
-                <option
-                  *ngFor="let estado of estadosConservacao"
-                  [value]="estado"
-                >
-                  {{ estado }}
-                </option>
+                <option *ngFor="let estado of estadosConservacao" [value]="estado">{{ estado }}</option>
               </select>
             </div>
-
           </div>
-
-          <div
-            class="itens-vazios"
-            *ngIf="itensDisponiveis.length === 0"
-          >
-            <i class="bi bi-inbox"></i>
-            <p>NÃ£o existem peÃ§as disponÃ­veis para movimentaÃ§Ã£o.</p>
-            <small>
-              Cadastre peÃ§as no acervo antes de registrar uma saÃ­da.
-            </small>
-          </div>
-
         </div>
 
-        <footer class="modal-acoes">
-          <button
-            type="button"
-            class="btn btn-light"
-            (click)="cancelarCadastro()"
-          >
-            Cancelar
-          </button>
+        <div class="mm-empty py-4" *ngIf="itensDisponiveis.length === 0">
+          <p class="mb-0">Não há peças disponíveis no museu para movimentação no momento.</p>
+        </div>
 
+        <div class="mm-modal-footer">
+          <button type="button" class="btn btn-light" (click)="cancelarCadastro()">Cancelar</button>
           <button
             type="submit"
             class="btn btn-primary"
             [disabled]="
               formMovimentacao.invalid ||
-              novaMovimentacao.itensSelecionados.length === 0
+              !novaMovimentacao.destinoId ||
+              novaMovimentacao.itensSelecionados.length === 0 ||
+              salvando
             "
           >
-            <i class="bi bi-check2 me-2"></i>
-            Registrar movimentaÃ§Ã£o
+            <i class="bi bi-check2 me-1"></i>
+            {{ salvando ? 'Registrando...' : 'Registrar movimentação' }}
           </button>
-        </footer>
-
+        </div>
       </form>
-
     </section>
-
   </div>
 
-  <!-- POPUP DE RETORNO -->
-  <div
-    class="modal-overlay"
-    *ngIf="mostrarRetorno && movimentacaoSelecionada"
-    (click)="cancelarRetorno()"
-  >
-
+  <!-- MODAL DETALHES E LAUDOS -->
+  <div class="mm-modal-overlay" *ngIf="detalheMovimentacao" (click)="detalheMovimentacao = null">
     <section
-      class="modal-card modal-retorno"
+      class="mm-modal mm-modal-lg"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="tituloDetalheMov"
       (click)="$event.stopPropagation()"
     >
-
-      <header class="modal-header">
+      <div class="mm-modal-header">
         <div>
-          <span class="modal-etiqueta">FINALIZAÃ‡ÃƒO</span>
-          <h2>Registrar retorno</h2>
-          <p>
-            {{ movimentacaoSelecionada.codigo }} Â·
-            {{ movimentacaoSelecionada.destino }}
+          <span class="mm-kicker">{{ detalheMovimentacao.codigo }} · {{ detalheMovimentacao.tipo }}</span>
+          <h2 id="tituloDetalheMov">{{ detalheMovimentacao.titulo }}</h2>
+          <p class="text-secondary small mb-0">
+            Destino: {{ detalheMovimentacao.destino }}
+            <span *ngIf="detalheMovimentacao.instituicao"> ({{ detalheMovimentacao.instituicao }})</span>
           </p>
         </div>
-
-        <button
-          type="button"
-          class="modal-fechar"
-          (click)="cancelarRetorno()"
-        >
-          &times;
-        </button>
-      </header>
-
-      <p class="texto-retorno">
-        Confira a condiÃ§Ã£o das peÃ§as no retorno.
-      </p>
-
-      <div
-        class="retorno-item"
-        *ngFor="let item of movimentacaoSelecionada.itens"
-      >
-        <div>
-          <strong>{{ item.nomeItem }}</strong>
-          <small>Estado na saÃ­da: {{ item.estadoNaSaida }}</small>
-        </div>
-
-        <select
-          class="form-select"
-          [(ngModel)]="item.estadoNoRetorno"
-          [ngModelOptions]="{standalone: true}"
-        >
-          <option value="">Manter estado anterior</option>
-          <option
-            *ngFor="let estado of estadosConservacao"
-            [value]="estado"
-          >
-            {{ estado }}
-          </option>
-        </select>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="detalheMovimentacao = null"></button>
       </div>
 
-      <div class="modal-acoes">
-        <button
-          type="button"
-          class="btn btn-light"
-          (click)="cancelarRetorno()"
-        >
-          Cancelar
-        </button>
+      <div class="row g-3 mb-3 small">
+        <div class="col-md-3">
+          <strong class="d-block text-secondary">Situação</strong>
+          <app-status-badge [label]="detalheMovimentacao.situacao"></app-status-badge>
+        </div>
+        <div class="col-md-3">
+          <strong class="d-block text-secondary">Saída</strong>
+          <span>{{ detalheMovimentacao.dataSaida | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="col-md-3">
+          <strong class="d-block text-secondary">Retorno previsto</strong>
+          <span>{{ detalheMovimentacao.dataRetornoPrevista ? (detalheMovimentacao.dataRetornoPrevista | date:'dd/MM/yyyy') : 'Não definido' }}</span>
+        </div>
+        <div class="col-md-3">
+          <strong class="d-block text-secondary">Retorno real</strong>
+          <span>{{ detalheMovimentacao.dataRetornoReal ? (detalheMovimentacao.dataRetornoReal | date:'dd/MM/yyyy') : 'Pendente' }}</span>
+        </div>
+        <div class="col-12" *ngIf="detalheMovimentacao.observacao">
+          <strong class="d-block text-secondary">Observações registradas</strong>
+          <p class="mb-0">{{ detalheMovimentacao.observacao }}</p>
+        </div>
+      </div>
 
+      <h3 class="h6 mb-2">Peças e laudos (ATIVIDADE_ITEM)</h3>
+      <div class="laudo-box" *ngFor="let item of detalheMovimentacao.itens">
+        <div class="mb-2">
+          <strong>{{ item.nomeItem }}</strong>
+          <small class="text-secondary ms-2">{{ item.categoria }}</small>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label">Laudo de saída</label>
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              [(ngModel)]="item.estadoNaSaida"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Laudo de retorno</label>
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              [(ngModel)]="item.estadoNoRetorno"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Aguardando retorno ou informar laudo"
+            />
+          </div>
+        </div>
+      </div>
+
+      <p class="text-secondary small" *ngIf="detalheMovimentacao.itens.length === 0">
+        Nenhuma peça vinculada a esta atividade.
+      </p>
+
+      <div class="mm-modal-footer">
+        <button type="button" class="btn btn-light" (click)="detalheMovimentacao = null">Fechar</button>
         <button
           type="button"
           class="btn btn-primary"
-          (click)="registrarRetorno()"
+          *ngIf="detalheMovimentacao.itens.length > 0"
+          [disabled]="salvando"
+          (click)="salvarLaudosDetalhe()"
         >
-          <i class="bi bi-check2 me-2"></i>
-          Confirmar retorno
+          {{ salvando ? 'Salvando...' : 'Salvar laudos' }}
         </button>
       </div>
-
     </section>
-
   </div>
 
+  <!-- MODAL REGISTRAR RETORNO -->
+  <div class="mm-modal-overlay" *ngIf="mostrarRetorno && movimentacaoSelecionada" (click)="cancelarRetorno()">
+    <section
+      class="mm-modal mm-modal-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloRetornoMov"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="mm-modal-header">
+        <div>
+          <span class="mm-kicker">FINALIZAÇÃO</span>
+          <h2 id="tituloRetornoMov">Registrar retorno</h2>
+          <p class="text-secondary small mb-0">
+            {{ movimentacaoSelecionada.codigo }} · {{ movimentacaoSelecionada.destino }}
+          </p>
+        </div>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelarRetorno()"></button>
+      </div>
+
+      <p class="small text-secondary mb-3">
+        Informe o laudo de retorno para cada peça. A data de retorno real será registrada como hoje.
+      </p>
+
+      <div class="retorno-item" *ngFor="let item of movimentacaoSelecionada.itens">
+        <div class="mb-1">
+          <strong>{{ item.nomeItem }}</strong>
+          <small class="d-block text-secondary">Laudo na saída: {{ item.estadoNaSaida }}</small>
+        </div>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="item.estadoNoRetorno"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <option value="">Manter condição da saída</option>
+          <option *ngFor="let estado of estadosConservacao" [value]="estado">{{ estado }}</option>
+        </select>
+      </div>
+
+      <div class="mm-modal-footer">
+        <button type="button" class="btn btn-light" (click)="cancelarRetorno()">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="salvando" (click)="registrarRetorno()">
+          <i class="bi bi-check2 me-1"></i>
+          {{ salvando ? 'Confirmando...' : 'Confirmar retorno' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <app-confirm-dialog
+    [aberto]="movimentacaoCancelar !== null"
+    titulo="Cancelar movimentação"
+    [mensagem]="'Deseja cancelar a movimentação ' + (movimentacaoCancelar?.codigo || '') + ' (' + (movimentacaoCancelar?.destino || '') + ')?'"
+    textoConfirmar="Cancelar movimentação"
+    [carregando]="salvando"
+    (cancelar)="movimentacaoCancelar = null"
+    (confirmar)="confirmarCancelamento()"
+  ></app-confirm-dialog>
 </div>

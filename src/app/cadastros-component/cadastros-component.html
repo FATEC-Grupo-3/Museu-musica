@@ -1,79 +1,469 @@
-<div class="tela-gestao">
-  <header class="topbar">
-    <a class="marca" routerLink="/dashboard"><strong>Museu da Música</strong><small>GESTÃO DE ACERVO</small></a>
-    <nav class="navegacao"><a routerLink="/dashboard">Visão geral</a><a routerLink="/acervo">Acervo</a><a routerLink="/atividades">Atividades</a><a routerLink="/exposicoes">Exposições</a><a routerLink="/movimentacoes">Movimentações</a><a routerLink="/responsaveis">Responsáveis</a><a routerLink="/cadastros" class="ativo">Cadastros</a></nav>
-    <div class="usuario"><span>{{ usuario.nome }}</span><button class="btn btn-sm btn-outline-secondary" (click)="sair()">Sair</button></div>
-  </header>
+<div class="mm-shell">
+  <app-shell-header></app-shell-header>
 
-  <main class="container-fluid px-3 px-lg-5 py-4">
-    <div class="mb-4"><span class="text-uppercase text-secondary small">Dados de referência</span><h1 class="h2 mb-1">Cadastros do museu</h1><p class="text-secondary mb-0">Gerencie instituições parceiras, contatos, destinos, categorias e histórico de localização.</p></div>
-    <div class="alert alert-danger" *ngIf="erro">{{ erro }}</div><div class="alert alert-success" *ngIf="sucesso">{{ sucesso }}</div><div class="alert alert-info" *ngIf="carregando">Carregando dados...</div>
-    <div class="alert alert-warning"><strong>Dependência da API:</strong> localização exige um ID de sala, mas o projeto não fornece cadastro nem endpoint de salas. Use um ID de sala válido já existente no banco.</div>
+  <main class="mm-main">
+    <app-page-header
+      kicker="DADOS DE REFERÊNCIA E INFRAESTRUTURA"
+      titulo="Cadastros auxiliares"
+      descricao="Gerencie instituições parceiras, contatos, destinos, categorias e localizações físicas do acervo."
+    ></app-page-header>
 
-    <ul class="nav nav-tabs mb-3 overflow-auto flex-nowrap">
-      <li class="nav-item"><button class="nav-link" [class.active]="aba==='instituicoes'" (click)="setAba('instituicoes')">Instituições</button></li>
-      <li class="nav-item"><button class="nav-link" [class.active]="aba==='contatos'" (click)="setAba('contatos')">Contatos</button></li>
-      <li class="nav-item"><button class="nav-link" [class.active]="aba==='destinos'" (click)="setAba('destinos')">Destinos</button></li>
-      <li class="nav-item"><button class="nav-link" [class.active]="aba==='categorias'" (click)="setAba('categorias')">Categorias</button></li>
-      <li class="nav-item"><button class="nav-link" [class.active]="aba==='localizacoes'" (click)="setAba('localizacoes')">Localizações</button></li>
-    </ul>
+    <app-feedback-banner
+      [erro]="erro"
+      [sucesso]="sucesso"
+      [carregando]="carregando"
+      aviso="A aba Localizações exige o ID de uma sala existente na tabela SALA. Como a API REST atual não possui endpoint para listar ou cadastrar salas, informe um ID de sala válido já presente no banco."
+      textoCarregamento="Carregando dados de referência..."
+      (limparErro)="erro = ''"
+      (limparSucesso)="sucesso = ''"
+    ></app-feedback-banner>
+
+    <section class="mm-panel mb-4">
+      <div class="mm-tabs px-3 pt-2" role="tablist">
+        <button type="button" class="mm-tab" [class.is-active]="aba === 'instituicoes'" (click)="setAba('instituicoes')">
+          Instituições ({{ instituicoes.length }})
+        </button>
+        <button type="button" class="mm-tab" [class.is-active]="aba === 'contatos'" (click)="setAba('contatos')">
+          Contatos ({{ contatos.length }})
+        </button>
+        <button type="button" class="mm-tab" [class.is-active]="aba === 'destinos'" (click)="setAba('destinos')">
+          Destinos ({{ destinos.length }})
+        </button>
+        <button type="button" class="mm-tab" [class.is-active]="aba === 'categorias'" (click)="setAba('categorias')">
+          Categorias ({{ categorias.length }})
+        </button>
+        <button type="button" class="mm-tab" [class.is-active]="aba === 'localizacoes'" (click)="setAba('localizacoes')">
+          Localizações ({{ localizacoes.length }})
+        </button>
+      </div>
+    </section>
 
     <div class="row g-4">
+      <!-- Formulário lateral -->
       <section class="col-xl-4">
-        <div class="card shadow-sm"><div class="card-body">
-          <div class="d-flex justify-content-between align-items-center"><h2 class="h5">{{ editando ? 'Editar' : 'Novo' }} {{ abaLabel }}</h2><button class="btn btn-sm btn-light" *ngIf="editando" (click)="limparEdicao()">Novo</button></div>
-          <ng-container [ngSwitch]="aba">
-            <form *ngSwitchCase="'instituicoes'" [formGroup]="instituicaoForm" (ngSubmit)="salvar()">
-              <label class="form-label mt-2">Nome *</label><input class="form-control" formControlName="nome" maxlength="100"><small class="text-danger" *ngIf="instituicaoForm.controls.nome.touched && instituicaoForm.controls.nome.invalid">Informe de 3 a 100 caracteres.</small>
-              <label class="form-label mt-3">CNPJ (14 dígitos) *</label><input class="form-control" formControlName="cnpj" inputmode="numeric" maxlength="14">
-              <label class="form-label mt-3">Área de atuação</label><input class="form-control" formControlName="area_atuacao" maxlength="100">
-              <label class="form-label mt-3">Telefone (DDD + número)</label><input class="form-control" formControlName="telefone" inputmode="numeric" maxlength="11">
-              <label class="form-label mt-3">E-mail</label><input class="form-control" type="email" formControlName="email">
-              <label class="form-label mt-3">Status</label><select class="form-select" formControlName="status"><option>Ativo</option><option>Inativo</option></select>
-              <button class="btn btn-primary mt-4" [disabled]="instituicaoForm.invalid || salvando">{{ editando ? 'Salvar alterações' : 'Cadastrar instituição' }}</button>
-            </form>
-            <form *ngSwitchCase="'contatos'" [formGroup]="contatoForm" (ngSubmit)="salvar()">
-              <label class="form-label mt-2">Instituição *</label><select class="form-select" formControlName="id_instituicao"><option [ngValue]="0" disabled>Selecione</option><option *ngFor="let i of instituicoes" [ngValue]="i.id_instituicao">{{ i.nome }}</option></select>
-              <label class="form-label mt-3">Nome *</label><input class="form-control" formControlName="nome" maxlength="100">
-              <label class="form-label mt-3">Telefone (DDD + número) *</label><input class="form-control" formControlName="telefone" inputmode="numeric" maxlength="11">
-              <label class="form-label mt-3">E-mail *</label><input class="form-control" type="email" formControlName="email">
-              <label class="form-label mt-3">Cargo</label><input class="form-control" formControlName="cargo" maxlength="100">
-              <button class="btn btn-primary mt-4" [disabled]="contatoForm.invalid || salvando">{{ editando ? 'Salvar alterações' : 'Cadastrar contato' }}</button>
-            </form>
-            <form *ngSwitchCase="'destinos'" [formGroup]="destinoForm" (ngSubmit)="salvar()">
-              <label class="form-label mt-2">Instituição *</label><select class="form-select" formControlName="id_instituicao"><option [ngValue]="0" disabled>Selecione</option><option *ngFor="let i of instituicoes" [ngValue]="i.id_instituicao">{{ i.nome }}</option></select>
-              <label class="form-label mt-3">Nome do local *</label><input class="form-control" formControlName="nome_local" maxlength="100">
-              <label class="form-label mt-3">Endereço</label><input class="form-control" formControlName="endereco" maxlength="200">
-              <label class="form-label mt-3">Cidade *</label><input class="form-control" formControlName="cidade" maxlength="100">
-              <div class="row"><div class="col-5"><label class="form-label mt-3">UF</label><input class="form-control text-uppercase" formControlName="uf" maxlength="2"></div><div class="col-7"><label class="form-label mt-3">CEP</label><input class="form-control" formControlName="cep" maxlength="9"></div></div>
-              <button class="btn btn-primary mt-4" [disabled]="destinoForm.invalid || salvando">{{ editando ? 'Salvar alterações' : 'Cadastrar destino' }}</button>
-            </form>
-            <form *ngSwitchCase="'categorias'" [formGroup]="categoriaForm" (ngSubmit)="salvar()">
-              <label class="form-label mt-2">Nome *</label><input class="form-control" formControlName="nome" maxlength="50">
-              <label class="form-label mt-3">Descrição</label><textarea class="form-control" formControlName="descricao" rows="3" maxlength="255"></textarea>
-              <button class="btn btn-primary mt-4" [disabled]="categoriaForm.invalid || salvando">{{ editando ? 'Salvar alterações' : 'Cadastrar categoria' }}</button>
-            </form>
-            <form *ngSwitchCase="'localizacoes'" [formGroup]="localizacaoForm" (ngSubmit)="salvar()">
-              <label class="form-label mt-2">Peça *</label><select class="form-select" formControlName="id_item"><option [ngValue]="0" disabled>Selecione</option><option *ngFor="let item of itens" [ngValue]="item.id_item">{{ item.titulo }}</option></select>
-              <label class="form-label mt-3">ID da sala *</label><input class="form-control" type="number" min="1" formControlName="id_sala">
-              <label class="form-label mt-3">Data de início *</label><input class="form-control" type="date" formControlName="data_inicio">
-              <label class="form-label mt-3">Data de fim</label><input class="form-control" type="date" formControlName="data_fim" [min]="localizacaoForm.controls.data_inicio.value">
-              <button class="btn btn-primary mt-4" [disabled]="localizacaoForm.invalid || salvando">{{ editando ? 'Salvar localização' : 'Registrar localização' }}</button>
-            </form>
-          </ng-container>
-        </div></div>
+        <div class="mm-panel">
+          <div class="mm-panel-header">
+            <h2 class="h5 mb-0">{{ editando ? 'Editar' : 'Cadastrar' }} {{ abaLabel }}</h2>
+            <button type="button" class="btn btn-sm btn-light" *ngIf="editando" (click)="limparEdicao()">
+              Novo registro
+            </button>
+          </div>
+          <div class="mm-panel-body">
+            <ng-container [ngSwitch]="aba">
+              <form *ngSwitchCase="'instituicoes'" [formGroup]="instituicaoForm" (ngSubmit)="salvar()">
+                <div class="mb-3">
+                  <label class="form-label">Nome *</label>
+                  <input class="form-control" formControlName="nome" maxlength="100" />
+                  <span class="mm-field-error" *ngIf="instituicaoForm.controls.nome.touched && instituicaoForm.controls.nome.invalid">
+                    Informe de 3 a 100 caracteres.
+                  </span>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">CNPJ (14 dígitos) *</label>
+                  <input class="form-control" formControlName="cnpj" inputmode="numeric" maxlength="14" placeholder="Somente números" />
+                  <span class="mm-field-error" *ngIf="instituicaoForm.controls.cnpj.touched && instituicaoForm.controls.cnpj.invalid">
+                    Informe exatamente 14 dígitos numéricos.
+                  </span>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Área de atuação</label>
+                  <input class="form-control" formControlName="area_atuacao" maxlength="100" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Telefone (DDD + número)</label>
+                  <input class="form-control" formControlName="telefone" inputmode="numeric" maxlength="11" placeholder="Ex.: 11999990000" />
+                  <span class="mm-field-error" *ngIf="instituicaoForm.controls.telefone.touched && instituicaoForm.controls.telefone.invalid">
+                    Informe 10 ou 11 dígitos numéricos.
+                  </span>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">E-mail</label>
+                  <input class="form-control" type="email" formControlName="email" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Status</label>
+                  <select class="form-select" formControlName="status">
+                    <option>Ativo</option>
+                    <option>Inativo</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary w-100" [disabled]="instituicaoForm.invalid || salvando">
+                  {{ salvando ? 'Salvando...' : (editando ? 'Salvar alterações' : 'Cadastrar instituição') }}
+                </button>
+              </form>
+
+              <form *ngSwitchCase="'contatos'" [formGroup]="contatoForm" (ngSubmit)="salvar()">
+                <div class="mb-3">
+                  <label class="form-label">Instituição *</label>
+                  <select class="form-select" formControlName="id_instituicao">
+                    <option [ngValue]="0" disabled>Selecione</option>
+                    <option *ngFor="let i of instituicoes" [ngValue]="i.id_instituicao">{{ i.nome }}</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Nome *</label>
+                  <input class="form-control" formControlName="nome" maxlength="100" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Telefone (DDD + número) *</label>
+                  <input class="form-control" formControlName="telefone" inputmode="numeric" maxlength="11" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">E-mail *</label>
+                  <input class="form-control" type="email" formControlName="email" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Cargo</label>
+                  <input class="form-control" formControlName="cargo" maxlength="100" />
+                </div>
+                <button class="btn btn-primary w-100" [disabled]="contatoForm.invalid || salvando">
+                  {{ salvando ? 'Salvando...' : (editando ? 'Salvar alterações' : 'Cadastrar contato') }}
+                </button>
+              </form>
+
+              <form *ngSwitchCase="'destinos'" [formGroup]="destinoForm" (ngSubmit)="salvar()">
+                <div class="mb-3">
+                  <label class="form-label">Instituição *</label>
+                  <select class="form-select" formControlName="id_instituicao">
+                    <option [ngValue]="0" disabled>Selecione</option>
+                    <option *ngFor="let i of instituicoes" [ngValue]="i.id_instituicao">{{ i.nome }}</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Nome do local *</label>
+                  <input class="form-control" formControlName="nome_local" maxlength="100" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Endereço</label>
+                  <input class="form-control" formControlName="endereco" maxlength="200" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Cidade *</label>
+                  <input class="form-control" formControlName="cidade" maxlength="100" />
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-4">
+                    <label class="form-label">UF</label>
+                    <input class="form-control text-uppercase" formControlName="uf" maxlength="2" />
+                  </div>
+                  <div class="col-8">
+                    <label class="form-label">CEP</label>
+                    <input class="form-control" formControlName="cep" maxlength="9" placeholder="13300-000" />
+                  </div>
+                </div>
+                <button class="btn btn-primary w-100" [disabled]="destinoForm.invalid || salvando">
+                  {{ salvando ? 'Salvando...' : (editando ? 'Salvar alterações' : 'Cadastrar destino') }}
+                </button>
+              </form>
+
+              <form *ngSwitchCase="'categorias'" [formGroup]="categoriaForm" (ngSubmit)="salvar()">
+                <div class="mb-3">
+                  <label class="form-label">Nome *</label>
+                  <input class="form-control" formControlName="nome" maxlength="50" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-control" formControlName="descricao" rows="3" maxlength="255"></textarea>
+                </div>
+                <button class="btn btn-primary w-100" [disabled]="categoriaForm.invalid || salvando">
+                  {{ salvando ? 'Salvando...' : (editando ? 'Salvar alterações' : 'Cadastrar categoria') }}
+                </button>
+              </form>
+
+              <form *ngSwitchCase="'localizacoes'" [formGroup]="localizacaoForm" (ngSubmit)="salvar()">
+                <div class="mb-3">
+                  <label class="form-label">Peça *</label>
+                  <select class="form-select" formControlName="id_item">
+                    <option [ngValue]="0" disabled>Selecione</option>
+                    <option *ngFor="let item of itens" [ngValue]="item.id_item">{{ item.titulo }}</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">ID da sala *</label>
+                  <input class="form-control" type="number" min="1" formControlName="id_sala" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Data de início *</label>
+                  <input class="form-control" type="date" formControlName="data_inicio" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Data de fim</label>
+                  <input
+                    class="form-control"
+                    type="date"
+                    formControlName="data_fim"
+                    [min]="localizacaoForm.controls.data_inicio.value"
+                  />
+                </div>
+                <button class="btn btn-primary w-100" [disabled]="localizacaoForm.invalid || salvando">
+                  {{ salvando ? 'Salvando...' : (editando ? 'Salvar localização' : 'Registrar localização') }}
+                </button>
+              </form>
+            </ng-container>
+          </div>
+        </div>
       </section>
 
-      <section class="col-xl-8"><div class="card shadow-sm"><div class="card-body">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2 class="h5 mb-0">{{ abaLabel }} cadastrados</h2><div class="d-flex gap-2"><select class="form-select" *ngIf="aba==='contatos' || aba==='destinos'" [(ngModel)]="filtroInstituicao" [ngModelOptions]="{standalone:true}"><option [ngValue]="0">Todas as instituições</option><option *ngFor="let i of instituicoes" [ngValue]="i.id_instituicao">{{ i.nome }}</option></select><select class="form-select" *ngIf="aba==='localizacoes'" [(ngModel)]="filtroItem" [ngModelOptions]="{standalone:true}"><option [ngValue]="0">Todos os itens</option><option *ngFor="let i of itens" [ngValue]="i.id_item">{{ i.titulo }}</option></select><input class="form-control busca" [(ngModel)]="busca" [ngModelOptions]="{standalone:true}" placeholder="Pesquisar"></div></div>
-        <div class="table-responsive" [ngSwitch]="aba">
-          <table class="table align-middle" *ngSwitchCase="'instituicoes'"><thead><tr><th>Instituição</th><th>CNPJ</th><th>Área</th><th>Status</th><th>Ações</th></tr></thead><tbody><tr *ngFor="let i of instituicoesFiltradas"><td><strong>{{ i.nome }}</strong><details class="mt-1"><summary class="small text-primary">Contatos ({{ contatosDa(i.id_instituicao).length }})</summary><div class="small pt-2" *ngFor="let c of contatosDa(i.id_instituicao)">{{ c.nome }} · {{ c.cargo || 'Contato' }} · {{ c.email }} <button class="btn btn-link btn-sm p-0" (click)="editarContato(c)">Editar</button></div><button class="btn btn-link btn-sm p-0" (click)="novoContato(i.id_instituicao)">Adicionar contato</button></details></td><td>{{ i.cnpj }}</td><td>{{ i.area_atuacao || '—' }}</td><td><span class="badge" [class.text-bg-success]="i.status==='Ativo'" [class.text-bg-secondary]="i.status!=='Ativo'">{{ i.status }}</span></td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" (click)="editarInstituicao(i)">Editar</button><button class="btn btn-sm btn-outline-danger" (click)="remover('instituicoes',i.id_instituicao)">Excluir</button></td></tr><tr *ngIf="!instituicoesFiltradas.length"><td colspan="5" class="text-center text-secondary">Nenhum registro.</td></tr></tbody></table>
-          <table class="table align-middle" *ngSwitchCase="'contatos'"><thead><tr><th>Nome</th><th>Instituição</th><th>Contato</th><th>Cargo</th><th>Ações</th></tr></thead><tbody><tr *ngFor="let c of contatosFiltrados"><td>{{ c.nome }}</td><td>{{ instituicaoNome(c.id_instituicao) }}</td><td>{{ c.email }}<small class="d-block">{{ c.telefone }}</small></td><td>{{ c.cargo }}</td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" (click)="editarContato(c)">Editar</button><button class="btn btn-sm btn-outline-danger" (click)="remover('contatos',c.id_contato)">Excluir</button></td></tr></tbody></table>
-          <table class="table align-middle" *ngSwitchCase="'destinos'"><thead><tr><th>Destino</th><th>Instituição</th><th>Endereço</th><th>Ações</th></tr></thead><tbody><tr *ngFor="let d of destinosFiltrados"><td>{{ d.nome_local }}</td><td>{{ instituicaoNome(d.id_instituicao) }}</td><td>{{ d.cidade }}<span *ngIf="d.uf">/{{ d.uf }}</span><small class="d-block">{{ d.endereco }} · {{ d.cep }}</small></td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" (click)="editarDestino(d)">Editar</button><button class="btn btn-sm btn-outline-danger" (click)="remover('destinos',d.id_destino)">Excluir</button></td></tr></tbody></table>
-          <table class="table align-middle" *ngSwitchCase="'categorias'"><thead><tr><th>Nome</th><th>Descrição</th><th>Ações</th></tr></thead><tbody><tr *ngFor="let c of categoriasFiltradas"><td>{{ c.nome }}</td><td>{{ c.descricao }}</td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" (click)="editarCategoria(c)">Editar</button><button class="btn btn-sm btn-outline-danger" (click)="remover('categorias',c.id_categoria)">Excluir</button></td></tr></tbody></table>
-          <table class="table align-middle" *ngSwitchCase="'localizacoes'"><thead><tr><th>Item</th><th>Sala (ID)</th><th>Início</th><th>Fim</th><th>Situação</th><th>Ações</th></tr></thead><tbody><tr *ngFor="let l of localizacoesFiltradas"><td>{{ itemNome(l.id_item) }}</td><td>{{ l.id_sala }}</td><td>{{ l.data_inicio | date:'dd/MM/yyyy' }}</td><td>{{ l.data_fim ? (l.data_fim | date:'dd/MM/yyyy') : '—' }}</td><td><span class="badge" [class.text-bg-success]="!l.data_fim" [class.text-bg-light]="!!l.data_fim">{{ l.data_fim ? 'Encerrada' : 'Atual' }}</span></td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" (click)="editarLocalizacao(l)">Editar</button><button class="btn btn-sm btn-outline-secondary me-1" *ngIf="!l.data_fim" (click)="encerrarLocalizacao(l)">Encerrar</button><button class="btn btn-sm btn-outline-danger" (click)="remover('localizacoes',l.id_localizacao)">Excluir</button></td></tr></tbody></table>
+      <!-- Listagem -->
+      <section class="col-xl-8">
+        <div class="mm-panel">
+          <div class="mm-panel-header">
+            <h2 class="h5 mb-0 text-capitalize">{{ abaLabel }} cadastrados</h2>
+            <div class="mm-filters">
+              <select
+                class="form-select form-select-sm"
+                style="width: auto;"
+                *ngIf="aba === 'contatos' || aba === 'destinos'"
+                [(ngModel)]="filtroInstituicao"
+                [ngModelOptions]="{ standalone: true }"
+              >
+                <option [ngValue]="0">Todas as instituições</option>
+                <option *ngFor="let i of instituicoes" [ngValue]="i.id_instituicao">{{ i.nome }}</option>
+              </select>
+
+              <select
+                class="form-select form-select-sm"
+                style="width: auto;"
+                *ngIf="aba === 'localizacoes'"
+                [(ngModel)]="filtroItem"
+                [ngModelOptions]="{ standalone: true }"
+              >
+                <option [ngValue]="0">Todas as peças</option>
+                <option *ngFor="let i of itens" [ngValue]="i.id_item">{{ i.titulo }}</option>
+              </select>
+
+              <div class="mm-search-box">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                  class="form-control form-control-sm"
+                  [(ngModel)]="busca"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Pesquisar..."
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive" [ngSwitch]="aba">
+            <table class="table mm-table" *ngSwitchCase="'instituicoes'">
+              <thead>
+                <tr>
+                  <th>Instituição</th>
+                  <th>CNPJ</th>
+                  <th>Área</th>
+                  <th>Status</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let i of instituicoesFiltradas">
+                  <td>
+                    <strong>{{ i.nome }}</strong>
+                    <details class="mt-1">
+                      <summary class="small text-primary cursor-pointer">
+                        Contatos ({{ contatosDa(i.id_instituicao).length }})
+                      </summary>
+                      <div class="small pt-2" *ngFor="let c of contatosDa(i.id_instituicao)">
+                        {{ c.nome }} · {{ c.cargo || 'Contato' }} · {{ c.email }}
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="editarContato(c)">Editar</button>
+                      </div>
+                      <button type="button" class="btn btn-link btn-sm p-0 mt-1" (click)="novoContato(i.id_instituicao)">
+                        + Adicionar contato
+                      </button>
+                    </details>
+                  </td>
+                  <td>{{ i.cnpj }}</td>
+                  <td>{{ i.area_atuacao || '—' }}</td>
+                  <td><app-status-badge [label]="i.status"></app-status-badge></td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editarInstituicao(i)">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="!isAdmin"
+                      (click)="solicitarExclusao('instituicoes', i.id_instituicao, i.nome)"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="!instituicoesFiltradas.length">
+                  <td colspan="5" class="text-center text-secondary py-4">Nenhuma instituição encontrada.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="table mm-table" *ngSwitchCase="'contatos'">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Instituição</th>
+                  <th>Contato</th>
+                  <th>Cargo</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of contatosFiltrados">
+                  <td><strong>{{ c.nome }}</strong></td>
+                  <td>{{ instituicaoNome(c.id_instituicao) }}</td>
+                  <td>
+                    {{ c.email }}
+                    <small class="d-block text-secondary">{{ c.telefone }}</small>
+                  </td>
+                  <td>{{ c.cargo || '—' }}</td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editarContato(c)">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="!isAdmin"
+                      (click)="solicitarExclusao('contatos', c.id_contato, c.nome)"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="!contatosFiltrados.length">
+                  <td colspan="5" class="text-center text-secondary py-4">Nenhum contato encontrado.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="table mm-table" *ngSwitchCase="'destinos'">
+              <thead>
+                <tr>
+                  <th>Destino</th>
+                  <th>Instituição</th>
+                  <th>Endereço</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let d of destinosFiltrados">
+                  <td><strong>{{ d.nome_local }}</strong></td>
+                  <td>{{ instituicaoNome(d.id_instituicao) }}</td>
+                  <td>
+                    {{ d.cidade }}<span *ngIf="d.uf">/{{ d.uf }}</span>
+                    <small class="d-block text-secondary" *ngIf="d.endereco || d.cep">
+                      {{ d.endereco }} {{ d.cep ? '· ' + d.cep : '' }}
+                    </small>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editarDestino(d)">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="!isAdmin"
+                      (click)="solicitarExclusao('destinos', d.id_destino, d.nome_local)"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="!destinosFiltrados.length">
+                  <td colspan="4" class="text-center text-secondary py-4">Nenhum destino encontrado.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="table mm-table" *ngSwitchCase="'categorias'">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Descrição</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of categoriasFiltradas">
+                  <td><strong>{{ c.nome }}</strong></td>
+                  <td>{{ c.descricao || '—' }}</td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editarCategoria(c)">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="!isAdmin"
+                      (click)="solicitarExclusao('categorias', c.id_categoria, c.nome)"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="!categoriasFiltradas.length">
+                  <td colspan="3" class="text-center text-secondary py-4">Nenhuma categoria encontrada.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="table mm-table" *ngSwitchCase="'localizacoes'">
+              <thead>
+                <tr>
+                  <th>Peça</th>
+                  <th>Sala (ID)</th>
+                  <th>Início</th>
+                  <th>Fim</th>
+                  <th>Situação</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let l of localizacoesFiltradas">
+                  <td><strong>{{ itemNome(l.id_item) }}</strong></td>
+                  <td>Sala #{{ l.id_sala }}</td>
+                  <td>{{ l.data_inicio | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ l.data_fim ? (l.data_fim | date:'dd/MM/yyyy') : '—' }}</td>
+                  <td><app-status-badge [label]="l.data_fim ? 'Encerrada' : 'Atual'"></app-status-badge></td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editarLocalizacao(l)">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary me-1"
+                      *ngIf="!l.data_fim"
+                      (click)="encerrarLocalizacao(l)"
+                    >
+                      Encerrar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="!isAdmin"
+                      (click)="solicitarExclusao('localizacoes', l.id_localizacao, itemNome(l.id_item))"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="!localizacoesFiltradas.length">
+                  <td colspan="6" class="text-center text-secondary py-4">Nenhuma localização registrada.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div></div></section>
+      </section>
     </div>
   </main>
+
+  <app-shell-footer></app-shell-footer>
+
+  <app-confirm-dialog
+    [aberto]="pendenteExclusao !== null"
+    titulo="Confirmar exclusão"
+    [mensagem]="'Remover “' + (pendenteExclusao?.descricao || '') + '”? Se houver vínculos ativos no banco, a API bloqueará a exclusão.'"
+    [carregando]="excluindo"
+    (cancelar)="pendenteExclusao = null"
+    (confirmar)="confirmarExclusao()"
+  ></app-confirm-dialog>
 </div>
