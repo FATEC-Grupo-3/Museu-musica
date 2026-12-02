@@ -5,18 +5,18 @@ Sistema de gerenciamento de entrada e saída de acervos do **Museu da Música** 
 ## 🔗 Links da entrega
 
 * **Repositório:** https://github.com/FATEC-Grupo-3/Museu-musica
-* **GitHub Pages (dev):** https://fatec-grupo-3.github.io/Museu-musica/
+
 * **Project (Kanban):** https://github.com/orgs/FATEC-Grupo-3/projects/5
 * **Pull Requests:** https://github.com/FATEC-Grupo-3/Museu-musica/pulls
 
 ## 👥 Grupo 3 — Integrantes
 
-| Integrante | GitHub |
+| Nome completo | GitHub |
 |---|---|
-| Bruno Mattos | [@Bcramattos](https://github.com/Bcramattos) |
-| Heitor Costa | [@Heiitor77](https://github.com/Heiitor77) |
-| Gabriel Bello | [@bellogabriel373-hash](https://github.com/bellogabriel373-hash) |
-| Tiago Moreira | [@Tiago19ms](https://github.com/Tiago19ms) |
+| Bruno Couto Ramos de Araújo Mattos | [@Bcramattos](https://github.com/Bcramattos) |
+| Tiago Moreira da Silva | [@Tiago19ms](https://github.com/Tiago19ms) |
+| Gabriel Bello Pereira da Silva | [@bellogabriel373-hash](https://github.com/bellogabriel373-hash) |
+| Heitor Fernando Santos da Costa | [@Heiitor77](https://github.com/Heiitor77) |
 
 ## 🛠️ Tecnologias
 
