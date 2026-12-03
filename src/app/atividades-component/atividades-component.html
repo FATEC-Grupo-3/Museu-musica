@@ -1,30 +1,300 @@
-<div class="tela-gestao">
-  <header class="topbar"><a class="marca" routerLink="/dashboard"><strong>Museu da Música</strong><small>GESTÃO DE ACERVO</small></a><nav class="navegacao"><a routerLink="/dashboard">Visão geral</a><a routerLink="/acervo">Acervo</a><a routerLink="/atividades" class="ativo">Atividades</a><a routerLink="/exposicoes">Exposições</a><a routerLink="/movimentacoes">Movimentações</a><a routerLink="/responsaveis">Responsáveis</a><a routerLink="/cadastros">Cadastros</a></nav><div class="usuario"><span>{{ usuario.nome }}</span><button class="btn btn-sm btn-outline-secondary" (click)="sair()">Sair</button></div></header>
-  <main class="container-fluid px-3 px-lg-5 py-4">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div><span class="text-uppercase text-secondary small">Programação externa</span><h1 class="h2 mb-1">Atividades</h1><p class="text-secondary mb-0">Gerencie atividades, destinos, períodos, status e itens associados.</p></div><button class="btn btn-primary" (click)="abrirNovo()"><i class="bi bi-plus-lg me-2"></i>Nova atividade</button></div>
-    <div class="alert alert-danger" *ngIf="erro">{{ erro }}</div><div class="alert alert-success" *ngIf="sucesso">{{ sucesso }}</div><div class="alert alert-info" *ngIf="carregando">Carregando atividades...</div>
-    <div class="alert alert-warning">O formulário envia <code>id_museu: 1</code> conforme a API atual exige. Ajuste esse identificador ao seu banco se necessário.</div>
-    <section class="card shadow-sm"><div class="card-body">
-      <div class="filtros mb-3"><input class="form-control busca" [(ngModel)]="busca" placeholder="Buscar título, tipo ou destino"><select class="form-select" [(ngModel)]="filtroStatus"><option>Todos</option><option *ngFor="let status of statusOptions">{{ status }}</option></select><select class="form-select" [(ngModel)]="filtroInstituicao"><option [ngValue]="0">Todas as instituições</option><option *ngFor="let i of instituicoes" [ngValue]="i.id">{{ i.nome }}</option></select><select class="form-select" [(ngModel)]="filtroDestino"><option [ngValue]="0">Todos os destinos</option><option *ngFor="let d of destinos" [ngValue]="d.id_destino">{{ d.nome_local }}</option></select><input type="date" class="form-control" [(ngModel)]="periodoInicio" aria-label="Data inicial"><input type="date" class="form-control" [(ngModel)]="periodoFim" aria-label="Data final"></div>
-      <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Atividade</th><th>Destino</th><th>Período</th><th>Status</th><th>Itens</th><th class="text-end">Ações</th></tr></thead><tbody>
-        <tr *ngFor="let atividade of filtradas"><td><strong>{{ atividade.titulo }}</strong><small class="d-block text-secondary">{{ atividade.tipo_atividade }}</small></td><td>{{ destinoNome(atividade.id_destino) }}</td><td>{{ atividade.data_inicio | date:'dd/MM/yyyy' }}<small class="d-block text-secondary" *ngIf="atividade.data_fim_prevista">Previsto: {{ atividade.data_fim_prevista | date:'dd/MM/yyyy' }}</small></td><td><span class="badge text-bg-light">{{ atividade.status }}</span></td><td>{{ quantidadeItens(atividade.id_atividade) }}</td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary me-1" (click)="abrirDetalhes(atividade)">Itens/laudos</button><button class="btn btn-sm btn-outline-primary me-1" (click)="editar(atividade)">Editar</button><button class="btn btn-sm btn-outline-success me-1" *ngIf="atividade.status==='Planejada'" (click)="alterarStatus(atividade,'Em andamento')">Iniciar</button><button class="btn btn-sm btn-outline-success me-1" *ngIf="atividade.status==='Em andamento'" (click)="alterarStatus(atividade,'Concluída')">Concluir</button><button class="btn btn-sm btn-outline-warning me-1" *ngIf="atividade.status==='Planejada' || atividade.status==='Em andamento'" (click)="alterarStatus(atividade,'Cancelada')">Cancelar</button><button class="btn btn-sm btn-outline-danger" (click)="excluir(atividade)">Excluir</button></td></tr>
-        <tr *ngIf="!carregando && !filtradas.length"><td colspan="6" class="text-center text-secondary py-4">Nenhuma atividade encontrada.</td></tr>
-      </tbody></table></div>
-    </div></section>
+<div class="mm-shell">
+  <app-shell-header></app-shell-header>
+
+  <main class="mm-main">
+    <app-page-header
+      kicker="PROGRAMAÇÃO E GESTÃO"
+      titulo="Atividades do museu"
+      descricao="Administre todas as atividades (exposições, empréstimos, restaurações), períodos, destinos e laudos."
+    >
+      <button type="button" class="btn btn-primary" (click)="abrirNovo()">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nova atividade
+      </button>
+    </app-page-header>
+
+    <app-feedback-banner
+      [erro]="erro"
+      [sucesso]="sucesso"
+      [carregando]="carregando"
+      aviso="As atividades são vinculadas ao museu padrão configurado no ambiente (id_museu: 1), pois a API atual não possui endpoint de cadastro/listagem de museus."
+      textoCarregamento="Carregando atividades..."
+      (limparErro)="erro = ''"
+      (limparSucesso)="sucesso = ''"
+    ></app-feedback-banner>
+
+    <section class="mm-panel">
+      <div class="p-3 p-md-4 border-bottom">
+        <div class="filtros">
+          <div class="mm-search-box busca">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              class="form-control"
+              [(ngModel)]="busca"
+              (ngModelChange)="aoAlterarFiltro()"
+              placeholder="Buscar título, tipo ou destino"
+              aria-label="Buscar atividades"
+            />
+          </div>
+          <select class="form-select" [(ngModel)]="filtroStatus" (ngModelChange)="aoAlterarFiltro()" aria-label="Filtrar por status">
+            <option>Todos</option>
+            <option *ngFor="let status of statusOptions">{{ status }}</option>
+          </select>
+          <select class="form-select" [(ngModel)]="filtroInstituicao" (ngModelChange)="aoAlterarFiltro()" aria-label="Filtrar por instituição">
+            <option [ngValue]="0">Todas as instituições</option>
+            <option *ngFor="let i of instituicoes" [ngValue]="i.id">{{ i.nome }}</option>
+          </select>
+          <select class="form-select" [(ngModel)]="filtroDestino" (ngModelChange)="aoAlterarFiltro()" aria-label="Filtrar por destino">
+            <option [ngValue]="0">Todos os destinos</option>
+            <option *ngFor="let d of destinos" [ngValue]="d.id_destino">{{ d.nome_local }}</option>
+          </select>
+          <input type="date" class="form-control" [(ngModel)]="periodoInicio" (ngModelChange)="aoAlterarFiltro()" aria-label="Data inicial" />
+          <input type="date" class="form-control" [(ngModel)]="periodoFim" (ngModelChange)="aoAlterarFiltro()" aria-label="Data final" />
+        </div>
+      </div>
+
+      <div class="mm-empty" *ngIf="!carregando && filtradas.length === 0">
+        <div class="mm-empty-icon"><i class="bi bi-calendar2-event"></i></div>
+        <h3>Nenhuma atividade encontrada</h3>
+        <p>Ajuste os filtros aplicados ou cadastre uma nova atividade.</p>
+        <button type="button" class="btn btn-outline-primary" (click)="limparFiltros()">Limpar filtros</button>
+      </div>
+
+      <div class="table-responsive" *ngIf="!carregando && filtradas.length > 0">
+        <table class="table mm-table">
+          <thead>
+            <tr>
+              <th>Atividade</th>
+              <th>Destino</th>
+              <th>Período</th>
+              <th>Status</th>
+              <th>Peças</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let atividade of paginadas">
+              <td>
+                <strong>{{ atividade.titulo }}</strong>
+                <small class="d-block text-secondary">{{ atividade.tipo_atividade }}</small>
+              </td>
+              <td>{{ destinoNome(atividade.id_destino) }}</td>
+              <td>
+                {{ atividade.data_inicio | date:'dd/MM/yyyy' }}
+                <small class="d-block text-secondary" *ngIf="atividade.data_fim_prevista">
+                  Previsto: {{ atividade.data_fim_prevista | date:'dd/MM/yyyy' }}
+                </small>
+                <small class="d-block text-success" *ngIf="atividade.data_fim_real">
+                  Real: {{ atividade.data_fim_real | date:'dd/MM/yyyy' }}
+                </small>
+              </td>
+              <td><app-status-badge [label]="atividade.status"></app-status-badge></td>
+              <td>{{ quantidadeItens(atividade.id_atividade) }}</td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-secondary me-1" (click)="abrirDetalhes(atividade)">
+                  Itens/laudos
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editar(atividade)">
+                  Editar
+                </button>
+                <button
+                  *ngIf="atividade.status === 'Planejada'"
+                  type="button"
+                  class="btn btn-sm btn-primary me-1"
+                  (click)="alterarStatus(atividade, 'Em andamento')"
+                >
+                  Iniciar
+                </button>
+                <button
+                  *ngIf="atividade.status === 'Em andamento'"
+                  type="button"
+                  class="btn btn-sm btn-primary me-1"
+                  (click)="alterarStatus(atividade, 'Concluída')"
+                >
+                  Concluir
+                </button>
+                <button
+                  *ngIf="atividade.status === 'Planejada' || atividade.status === 'Em andamento'"
+                  type="button"
+                  class="btn btn-sm btn-outline-warning me-1"
+                  (click)="alterarStatus(atividade, 'Cancelada')"
+                >
+                  Cancelar
+                </button>
+                <button
+                  *ngIf="isAdmin"
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="solicitarExclusao(atividade)"
+                >
+                  Excluir
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <app-pagination
+        [totalItens]="filtradas.length"
+        [paginaAtual]="paginaAtual"
+        [itensPorPagina]="itensPorPagina"
+        (paginaChange)="paginaAtual = $event"
+      ></app-pagination>
+    </section>
   </main>
 
-  <div class="modal-overlay" *ngIf="mostrarFormulario" (click)="mostrarFormulario=false"><section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header class="d-flex justify-content-between"><div><span class="text-uppercase text-secondary small">Dados da atividade</span><h2 class="h4">{{ editandoId ? 'Editar atividade' : 'Nova atividade' }}</h2></div><button class="btn-close" (click)="mostrarFormulario=false"></button></header>
-    <form [formGroup]="form" (ngSubmit)="salvar()"><div class="row g-3 mt-1">
-      <div class="col-md-8"><label class="form-label">Título *</label><input class="form-control" formControlName="titulo" maxlength="150"></div><div class="col-md-4"><label class="form-label">Tipo *</label><input class="form-control" formControlName="tipo_atividade" maxlength="50" placeholder="Ex.: Empréstimo"></div>
-      <div class="col-md-6"><label class="form-label">Destino *</label><select class="form-select" formControlName="id_destino"><option [ngValue]="0" disabled>Selecione</option><option *ngFor="let d of destinos" [ngValue]="d.id_destino">{{ d.nome_local }} — {{ d.cidade }}</option></select></div><div class="col-md-6"><label class="form-label">Status *</label><select class="form-select" formControlName="status"><option *ngFor="let status of statusOptions">{{ status }}</option></select></div>
-      <div class="col-md-4"><label class="form-label">Início *</label><input class="form-control" type="date" formControlName="data_inicio"></div><div class="col-md-4"><label class="form-label">Fim previsto</label><input class="form-control" type="date" formControlName="data_fim_prevista"></div><div class="col-md-4"><label class="form-label">Fim real</label><input class="form-control" type="date" formControlName="data_fim_real"></div>
-      <div class="col-md-6"><label class="form-label">Local externo</label><input class="form-control" formControlName="local_externo" maxlength="100"></div><div class="col-md-6"><label class="form-label">E-mail de contato</label><input class="form-control" type="email" formControlName="email_contato"></div><div class="col-md-6"><label class="form-label">Telefone de contato</label><input class="form-control" formControlName="telefone_contato" maxlength="20"></div>
-      <div class="col-12"><label class="form-label">Descrição</label><textarea class="form-control" rows="2" formControlName="descricao"></textarea></div>
-    </div><hr><h3 class="h6">Itens associados</h3><div class="lista-itens"><label class="item" *ngFor="let item of disponiveis"><input type="checkbox" [checked]="selecionados.includes(item.id_item)" (change)="alternarItem(item.id_item,$any($event.target).checked)"><span>{{ item.titulo }}</span></label></div><p class="small text-secondary" *ngIf="!disponiveis.length">Não há itens disponíveis para vincular.</p><div class="alert alert-danger mt-3" *ngIf="erro">{{ erro }}</div><footer class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="mostrarFormulario=false">Cancelar</button><button class="btn btn-primary" [disabled]="form.invalid || salvando">{{ salvando ? 'Salvando...' : 'Salvar atividade' }}</button></footer></form>
-  </section></div>
+  <app-shell-footer></app-shell-footer>
 
-  <div class="modal-overlay" *ngIf="selecionada" (click)="selecionada=null"><section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header class="d-flex justify-content-between"><div><span class="text-uppercase text-secondary small">Itens vinculados</span><h2 class="h4">{{ selecionada.titulo }}</h2></div><button class="btn-close" (click)="selecionada=null"></button></header>
-    <div *ngFor="let relacao of itensDa(selecionada.id_atividade)" class="laudo-item"><strong>{{ itemNome(relacao.id_item) }}</strong><div class="row g-2 mt-1"><div class="col-md-6"><label class="form-label">Laudo de saída</label><textarea class="form-control" rows="2" [(ngModel)]="laudos[relacao.id_item].laudo_saida" [ngModelOptions]="{standalone:true}"></textarea></div><div class="col-md-6"><label class="form-label">Laudo de retorno</label><textarea class="form-control" rows="2" [(ngModel)]="laudos[relacao.id_item].laudo_retorno" [ngModelOptions]="{standalone:true}"></textarea></div></div></div>
-    <p *ngIf="!itensDa(selecionada.id_atividade).length" class="text-secondary">Nenhum item vinculado.</p><footer class="d-flex justify-content-end gap-2 mt-4"><button class="btn btn-light" (click)="selecionada=null">Fechar</button><button class="btn btn-primary" [disabled]="!itensDa(selecionada.id_atividade).length" (click)="salvarLaudos()">Salvar laudos</button></footer>
-  </section></div>
+  <!-- MODAL FORMULÁRIO -->
+  <div class="mm-modal-overlay" *ngIf="mostrarFormulario" (click)="mostrarFormulario = false">
+    <section class="mm-modal mm-modal-lg" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="mm-modal-header">
+        <div>
+          <span class="mm-kicker">DADOS DA ATIVIDADE</span>
+          <h2>{{ editandoId ? 'Editar atividade' : 'Nova atividade' }}</h2>
+        </div>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="mostrarFormulario = false"></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="salvar()">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Título *</label>
+            <input class="form-control" formControlName="titulo" maxlength="150" />
+            <span class="mm-field-error" *ngIf="form.controls.titulo.touched && form.controls.titulo.invalid">
+              Informe de 3 a 150 caracteres.
+            </span>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Tipo *</label>
+            <input class="form-control" formControlName="tipo_atividade" maxlength="50" placeholder="Ex.: Empréstimo" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Destino *</label>
+            <select class="form-select" formControlName="id_destino">
+              <option [ngValue]="0" disabled>Selecione</option>
+              <option *ngFor="let d of destinos" [ngValue]="d.id_destino">{{ d.nome_local }} — {{ d.cidade }}</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Status *</label>
+            <select class="form-select" formControlName="status">
+              <option *ngFor="let status of statusOptions">{{ status }}</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Início *</label>
+            <input class="form-control" type="date" formControlName="data_inicio" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Fim previsto</label>
+            <input class="form-control" type="date" formControlName="data_fim_prevista" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Fim real</label>
+            <input class="form-control" type="date" formControlName="data_fim_real" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Local externo</label>
+            <input class="form-control" formControlName="local_externo" maxlength="100" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">E-mail de contato</label>
+            <input class="form-control" type="email" formControlName="email_contato" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Telefone de contato</label>
+            <input class="form-control" formControlName="telefone_contato" maxlength="20" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Descrição</label>
+            <textarea class="form-control" rows="2" formControlName="descricao"></textarea>
+          </div>
+        </div>
+
+        <hr class="my-3" />
+        <h3 class="h6">Peças associadas</h3>
+        <div class="lista-itens">
+          <label class="item" *ngFor="let item of disponiveis">
+            <input
+              type="checkbox"
+              [checked]="selecionados.includes(item.id_item)"
+              (change)="alternarItem(item.id_item, $any($event.target).checked)"
+            />
+            <span>{{ item.titulo }}</span>
+          </label>
+        </div>
+        <p class="small text-secondary mt-2" *ngIf="!disponiveis.length">Não há itens disponíveis para vincular.</p>
+
+        <div class="alert alert-danger mt-3 mb-0" *ngIf="erro">{{ erro }}</div>
+        <div class="mm-modal-footer">
+          <button type="button" class="btn btn-light" (click)="mostrarFormulario = false">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || salvando">
+            {{ salvando ? 'Salvando...' : 'Salvar atividade' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL LAUDOS -->
+  <div class="mm-modal-overlay" *ngIf="selecionada" (click)="selecionada = null">
+    <section class="mm-modal mm-modal-lg" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="mm-modal-header">
+        <div>
+          <span class="mm-kicker">ITENS VINCULADOS</span>
+          <h2>{{ selecionada.titulo }}</h2>
+        </div>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="selecionada = null"></button>
+      </div>
+
+      <div *ngFor="let relacao of itensDa(selecionada.id_atividade)" class="laudo-item">
+        <strong>{{ itemNome(relacao.id_item) }}</strong>
+        <div class="row g-2 mt-1">
+          <div class="col-md-6">
+            <label class="form-label">Laudo de saída</label>
+            <textarea
+              class="form-control"
+              rows="2"
+              [(ngModel)]="laudos[relacao.id_item].laudo_saida"
+              [ngModelOptions]="{ standalone: true }"
+            ></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Laudo de retorno</label>
+            <textarea
+              class="form-control"
+              rows="2"
+              [(ngModel)]="laudos[relacao.id_item].laudo_retorno"
+              [ngModelOptions]="{ standalone: true }"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <p *ngIf="!itensDa(selecionada.id_atividade).length" class="text-secondary">Nenhum item vinculado.</p>
+
+      <div class="mm-modal-footer">
+        <button type="button" class="btn btn-light" (click)="selecionada = null">Fechar</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!itensDa(selecionada.id_atividade).length || salvando"
+          (click)="salvarLaudos()"
+        >
+          {{ salvando ? 'Salvando...' : 'Salvar laudos' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <app-confirm-dialog
+    [aberto]="atividadeExcluir !== null"
+    titulo="Excluir atividade"
+    [mensagem]="'Remover a atividade “' + (atividadeExcluir?.titulo || '') + '”?'"
+    [carregando]="excluindo"
+    (cancelar)="atividadeExcluir = null"
+    (confirmar)="confirmarExclusao()"
+  ></app-confirm-dialog>
 </div>

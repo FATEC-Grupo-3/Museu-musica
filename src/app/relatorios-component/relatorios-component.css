@@ -1,0 +1,14 @@
+.print-only-header {
+  display: none;
+}
+
+@media print {
+  .print-only-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #0927a9;
+    font-size: 0.9rem;
+  }
+}

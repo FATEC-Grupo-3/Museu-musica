@@ -1,0 +1,433 @@
+<div class="mm-shell">
+  <app-shell-header></app-shell-header>
+
+  <main class="mm-main">
+    <app-page-header
+      kicker="INFORMAÇÕES GERENCIAIS E CONSOLIDAÇÃO"
+      titulo="Relatórios do acervo"
+      descricao="Indicadores e levantamentos gerados exclusivamente a partir dos dados reais cadastrados na API."
+    >
+      <button type="button" class="btn btn-outline-primary" (click)="carregar()">
+        <i class="bi bi-arrow-clockwise me-1"></i>
+        Atualizar dados
+      </button>
+      <button type="button" class="btn btn-primary" (click)="imprimir()">
+        <i class="bi bi-printer me-1"></i>
+        Imprimir / PDF
+      </button>
+    </app-page-header>
+
+    <div class="print-only-header mb-4">
+      <strong>Museu da Música de Itu — Relatório Institucional do Acervo</strong>
+      <span>Emitido em {{ dataGeracao | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}</span>
+    </div>
+
+    <app-feedback-banner
+      [erro]="erro"
+      [carregando]="carregando"
+      textoCarregamento="Consolidando relatórios da API..."
+      (limparErro)="erro = ''"
+    ></app-feedback-banner>
+
+    <!-- Resumo executivo -->
+    <section class="mm-kpi-grid mb-4">
+      <article class="mm-kpi-card is-primary">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Peças no acervo</span>
+          <span class="mm-kpi-icon"><i class="bi bi-collection"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ itens.length }}</div>
+        <div class="mm-kpi-meta">{{ totalNoMuseu }} no museu · {{ totalForaMuseu }} externas</div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Categorias</span>
+          <span class="mm-kpi-icon"><i class="bi bi-tags"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ categorias.length }}</div>
+        <div class="mm-kpi-meta">Classificações do acervo</div>
+      </article>
+
+      <article class="mm-kpi-card is-gold">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Atividades registradas</span>
+          <span class="mm-kpi-icon"><i class="bi bi-calendar2-event"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ atividades.length }}</div>
+        <div class="mm-kpi-meta">{{ atividadesAtrasadas.length }} com retorno em atraso</div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Destinos cadastrados</span>
+          <span class="mm-kpi-icon"><i class="bi bi-geo-alt"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ destinos.length }}</div>
+        <div class="mm-kpi-meta">{{ instituicoes.length }} instituições parceiras</div>
+      </article>
+    </section>
+
+    <div class="row g-4 mb-4">
+      <!-- 1. Itens por categoria -->
+      <section class="col-lg-6">
+        <div class="mm-panel h-100">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">DISTRIBUIÇÃO</span>
+              <h2 class="h5 mb-0 mt-1">Itens cadastrados por categoria</h2>
+            </div>
+          </div>
+          <div class="mm-panel-body">
+            <p class="text-secondary small mb-0" *ngIf="itensPorCategoria.length === 0">Sem itens cadastrados.</p>
+            <div class="table-responsive" *ngIf="itensPorCategoria.length > 0">
+              <table class="table table-sm mm-table">
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th class="text-end">Quantidade</th>
+                    <th class="text-end">Participação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let g of itensPorCategoria">
+                    <td>{{ g.nome }}</td>
+                    <td class="text-end fw-semibold">{{ g.quantidade }}</td>
+                    <td class="text-end">{{ g.percentual }}%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Situação e Conservação -->
+      <section class="col-lg-6">
+        <div class="mm-panel h-100">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">CONSERVAÇÃO</span>
+              <h2 class="h5 mb-0 mt-1">Situação dos itens por estado de conservação</h2>
+            </div>
+          </div>
+          <div class="mm-panel-body">
+            <p class="text-secondary small mb-0" *ngIf="itensPorConservacao.length === 0">Sem itens cadastrados.</p>
+            <div class="table-responsive" *ngIf="itensPorConservacao.length > 0">
+              <table class="table table-sm mm-table">
+                <thead>
+                  <tr>
+                    <th>Estado</th>
+                    <th class="text-end">Quantidade</th>
+                    <th class="text-end">Participação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let g of itensPorConservacao">
+                    <td><app-status-badge [label]="g.nome"></app-status-badge></td>
+                    <td class="text-end fw-semibold">{{ g.quantidade }}</td>
+                    <td class="text-end">{{ g.percentual }}%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Atividades por status -->
+      <section class="col-lg-5">
+        <div class="mm-panel h-100">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">PROGRAMAÇÃO</span>
+              <h2 class="h5 mb-0 mt-1">Atividades por status</h2>
+            </div>
+          </div>
+          <div class="mm-panel-body">
+            <table class="table table-sm mm-table">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th class="text-end">Total</th>
+                  <th class="text-end">%</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let st of atividadesPorStatus">
+                  <td><app-status-badge [label]="st.nome"></app-status-badge></td>
+                  <td class="text-end fw-semibold">{{ st.quantidade }}</td>
+                  <td class="text-end">{{ st.percentual }}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Atividades em atraso -->
+      <section class="col-lg-7">
+        <div class="mm-panel h-100">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">ALERTA DE PRAZO</span>
+              <h2 class="h5 mb-0 mt-1">Atividades com retorno previsto vencido</h2>
+            </div>
+          </div>
+          <div class="mm-panel-body">
+            <p class="text-secondary small mb-0" *ngIf="atividadesAtrasadas.length === 0">
+              Nenhuma atividade com previsão de retorno vencida e sem retorno real registrado.
+            </p>
+            <div class="table-responsive" *ngIf="atividadesAtrasadas.length > 0">
+              <table class="table table-sm mm-table">
+                <thead>
+                  <tr>
+                    <th>Atividade</th>
+                    <th>Destino</th>
+                    <th>Previsto</th>
+                    <th>Atraso</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let a of atividadesAtrasadas">
+                    <td>
+                      <strong>{{ a.titulo }}</strong>
+                      <small class="d-block text-secondary">{{ a.tipo }}</small>
+                    </td>
+                    <td>{{ a.destino }}</td>
+                    <td>{{ a.data_fim_prevista | date:'dd/MM/yyyy' }}</td>
+                    <td><app-status-badge [label]="a.dias_atraso + ' dia(s)'" tone="danger"></app-status-badge></td>
+                    <td><app-status-badge [label]="a.status"></app-status-badge></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. Itens vinculados a atividades externas agora -->
+    <section class="mm-panel mb-4">
+      <div class="mm-panel-header">
+        <div>
+          <span class="mm-kicker">RASTREABILIDADE ATUAL</span>
+          <h2 class="h5 mb-0 mt-1">Itens vinculados a atividades externas em andamento ({{ itensExternos.length }})</h2>
+        </div>
+      </div>
+      <div class="mm-panel-body">
+        <p class="text-secondary small mb-0" *ngIf="itensExternos.length === 0">
+          Nenhuma peça encontra-se fora do museu no momento.
+        </p>
+        <div class="table-responsive" *ngIf="itensExternos.length > 0">
+          <table class="table table-sm mm-table">
+            <thead>
+              <tr>
+                <th>Peça</th>
+                <th>Categoria</th>
+                <th>Atividade</th>
+                <th>Destino / Instituição</th>
+                <th>Saída</th>
+                <th>Retorno previsto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ext of itensExternos">
+                <td><strong>{{ ext.titulo }}</strong></td>
+                <td>{{ ext.categoria }}</td>
+                <td>{{ ext.atividade }}</td>
+                <td>
+                  {{ ext.destino }}
+                  <small class="d-block text-secondary" *ngIf="ext.instituicao">{{ ext.instituicao }}</small>
+                </td>
+                <td>{{ ext.data_inicio | date:'dd/MM/yyyy' }}</td>
+                <td>{{ ext.data_fim_prevista ? (ext.data_fim_prevista | date:'dd/MM/yyyy') : 'Não definido' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Histórico de atividades por item e comparação de laudos -->
+    <section class="mm-panel mb-4">
+      <div class="mm-panel-header">
+        <div>
+          <span class="mm-kicker">RASTREAMENTO INDIVIDUAL</span>
+          <h2 class="h5 mb-0 mt-1">Histórico de atividades e laudos por peça</h2>
+        </div>
+
+        <div class="no-print" style="min-width: 260px;">
+          <select
+            class="form-select form-select-sm"
+            [(ngModel)]="itemSelecionadoId"
+            aria-label="Selecionar peça para histórico"
+          >
+            <option [ngValue]="0" disabled>Selecione uma peça</option>
+            <option *ngFor="let i of itens" [ngValue]="i.id_item">{{ i.titulo }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="mm-panel-body">
+        <p class="text-secondary small mb-0" *ngIf="historicoDoItemSelecionado.length === 0">
+          A peça selecionada ainda não possui atividades registradas em ATIVIDADE_ITEM.
+        </p>
+        <div class="table-responsive" *ngIf="historicoDoItemSelecionado.length > 0">
+          <table class="table table-sm mm-table">
+            <thead>
+              <tr>
+                <th>Atividade</th>
+                <th>Destino</th>
+                <th>Saída / Retorno</th>
+                <th>Status</th>
+                <th>Laudo saída</th>
+                <th>Laudo retorno</th>
+                <th>Alteração</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let h of historicoDoItemSelecionado">
+                <td>
+                  <strong>{{ h.atividade }}</strong>
+                  <small class="d-block text-secondary">{{ h.tipo }}</small>
+                </td>
+                <td>{{ h.destino }}</td>
+                <td>
+                  {{ h.data_saida ? (h.data_saida | date:'dd/MM/yyyy') : '—' }}
+                  <small class="d-block text-secondary">
+                    Ret.: {{ h.data_retorno ? (h.data_retorno | date:'dd/MM/yyyy') : 'Pendente' }}
+                  </small>
+                </td>
+                <td><app-status-badge [label]="h.status"></app-status-badge></td>
+                <td>{{ h.laudo_saida }}</td>
+                <td>{{ h.laudo_retorno }}</td>
+                <td>
+                  <app-status-badge
+                    *ngIf="h.divergencia_laudo"
+                    label="Alteração de estado"
+                    tone="warning"
+                  ></app-status-badge>
+                  <span *ngIf="!h.divergencia_laudo" class="text-secondary small">—</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+      <!-- 7. Destinos utilizados -->
+      <section class="col-lg-6">
+        <div class="mm-panel h-100">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">REDE EXTERNA</span>
+              <h2 class="h5 mb-0 mt-1">Destinos e instituições utilizados</h2>
+            </div>
+          </div>
+          <div class="mm-panel-body">
+            <p class="text-secondary small mb-0" *ngIf="destinosUtilizados.length === 0">Sem destinos cadastrados.</p>
+            <div class="table-responsive" *ngIf="destinosUtilizados.length > 0">
+              <table class="table table-sm mm-table">
+                <thead>
+                  <tr>
+                    <th>Destino / Cidade</th>
+                    <th>Instituição</th>
+                    <th class="text-end">Atividades</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let d of destinosUtilizados">
+                    <td>
+                      <strong>{{ d.nome_local }}</strong>
+                      <small class="d-block text-secondary">{{ d.cidade }}</small>
+                    </td>
+                    <td>{{ d.instituicao }}</td>
+                    <td class="text-end">
+                      <strong>{{ d.total_atividades }}</strong>
+                      <small class="d-block text-secondary" *ngIf="d.em_andamento > 0">
+                        {{ d.em_andamento }} ativa(s)
+                      </small>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Histórico de exposições -->
+      <section class="col-lg-6">
+        <div class="mm-panel h-100">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">MOSTRAS</span>
+              <h2 class="h5 mb-0 mt-1">Histórico de exposições</h2>
+            </div>
+          </div>
+          <div class="mm-panel-body">
+            <p class="text-secondary small mb-0" *ngIf="historicoExposicoes.length === 0">
+              Nenhuma exposição cadastrada.
+            </p>
+            <div class="table-responsive" *ngIf="historicoExposicoes.length > 0">
+              <table class="table table-sm mm-table">
+                <thead>
+                  <tr>
+                    <th>Exposição</th>
+                    <th>Período</th>
+                    <th>Peças</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let exp of historicoExposicoes">
+                    <td>
+                      <strong>{{ exp.titulo }}</strong>
+                      <small class="d-block text-secondary">{{ exp.destino_nome }}</small>
+                    </td>
+                    <td>
+                      {{ exp.data_inicio | date:'dd/MM/yyyy' }}
+                      <small class="d-block text-secondary">
+                        {{ exp.data_fim_real ? ('Real: ' + (exp.data_fim_real | date:'dd/MM/yyyy')) : (exp.data_fim_prevista ? ('Prev.: ' + (exp.data_fim_prevista | date:'dd/MM/yyyy')) : 'Sem data fim') }}
+                      </small>
+                    </td>
+                    <td>{{ exp.total_itens }}</td>
+                    <td><app-status-badge [label]="exp.status"></app-status-badge></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Transparência sobre limitações do modelo/API atual -->
+    <section class="mm-panel">
+      <div class="mm-panel-header">
+        <div>
+          <span class="mm-kicker">ESCOPO TÉCNICO</span>
+          <h2 class="h5 mb-0 mt-1">Lacunas identificadas no modelo e na API atual</h2>
+        </div>
+      </div>
+      <div class="mm-panel-body small text-secondary">
+        <ul class="mb-0 ps-3 d-flex flex-column gap-2">
+          <li>
+            <strong>Nomes de salas (SALA / ITEM_LOCALIZACAO):</strong> a tabela <code>SALA</code> existe no DDL, porém não há rotas nem controllers na API REST para listar/cadastrar salas; por isso as localizações exibem apenas <code>id_sala</code>.
+          </li>
+          <li>
+            <strong>Responsável pela movimentação (ATIVIDADE × RESPONSAVEL):</strong> a tabela <code>ATIVIDADE</code> não possui coluna <code>id_responsavel</code> nem <code>id_usuario_movimentacao</code>; não é possível emitir relatório relacional de atividades por responsável sem evolução do banco.
+          </li>
+          <li>
+            <strong>Usuários e auditoria (USUARIO):</strong> não existem endpoints <code>/api/auth</code> nem <code>/api/usuarios</code>; o controle de autenticação e cargos opera localmente em sessão do navegador.
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <app-shell-footer></app-shell-footer>
+</div>
