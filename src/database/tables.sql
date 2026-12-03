@@ -121,11 +121,16 @@ CREATE TABLE IF NOT EXISTS SALA (
 -- Usuario de cadastro (referenciado por id_usuario_cadastro e id_usuario):
 CREATE TABLE IF NOT EXISTS USUARIO (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(60) NOT NULL UNIQUE,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     senha_hash VARCHAR(255) NOT NULL,
+    cargo VARCHAR(50) DEFAULT 'Operador',
     perfil VARCHAR(20) DEFAULT 'operador',
-    CONSTRAINT fk_usuario_email UNIQUE (email)
+    status VARCHAR(20) DEFAULT 'Ativo',
+    data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_usuario_email UNIQUE (email),
+    CONSTRAINT fk_usuario_username UNIQUE (username)
 );
 
 -- FK do ITEM_ACERVO para o usuario de cadastro (se a coluna existe):
