@@ -1,0 +1,23 @@
+<div class="mm-banners no-print">
+  <div class="mm-alert mm-alert-loading" *ngIf="carregando" role="status" aria-live="polite">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    <span>{{ textoCarregamento }}</span>
+  </div>
+
+  <div class="mm-alert mm-alert-danger" *ngIf="erro" role="alert">
+    <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ erro }}</span>
+    <button type="button" class="btn-close btn-close-sm" aria-label="Fechar aviso" (click)="limparErro.emit()"></button>
+  </div>
+
+  <div class="mm-alert mm-alert-success" *ngIf="sucesso" role="status">
+    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ sucesso }}</span>
+    <button type="button" class="btn-close btn-close-sm" aria-label="Fechar aviso" (click)="limparSucesso.emit()"></button>
+  </div>
+
+  <div class="mm-alert mm-alert-warning" *ngIf="aviso" role="note">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ aviso }}</span>
+  </div>
+</div>

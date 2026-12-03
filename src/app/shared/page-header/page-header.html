@@ -1,0 +1,10 @@
+<section class="mm-page-header">
+  <div class="mm-page-header-copy">
+    <span class="mm-kicker" *ngIf="kicker">{{ kicker }}</span>
+    <h1>{{ titulo }}</h1>
+    <p *ngIf="descricao">{{ descricao }}</p>
+  </div>
+  <div class="mm-page-header-actions no-print">
+    <ng-content></ng-content>
+  </div>
+</section>

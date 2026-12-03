@@ -1,75 +1,45 @@
-import { sessaoGet, sessaoSet, sessaoRemove } from '../ssr-safe';
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-
-interface Usuario {
-  usuario: string;
-  senha: string;
-  nome: string;
-  cargo: string;
-}
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login-component',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './login-component.html',
-  styleUrl: './login-component.css'
+  styleUrl: './login-component.css',
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   usuario = '';
   senha = '';
   mostrarSenha = false;
+  tentouEnviar = false;
   erro = '';
 
-  private usuarios: Usuario[] = [
-    {
-      usuario: 'admin',
-      senha: '1234',
-      nome: 'Administrador',
-      cargo: 'Administrador'
-    },
-    {
-      usuario: 'funcionario',
-      senha: '1234',
-      nome: 'Funcionário do Museu',
-      cargo: 'Funcionário'
-    },
-    {
-      usuario: 'bello',
-      senha: '1234',
-      nome: 'Bellão',
-      cargo: 'Dono da porra toda'
-    }
-  ];
+  constructor(
+    private readonly router: Router,
+    private readonly auth: AuthService,
+    @Inject(PLATFORM_ID) private readonly platformId: object,
+  ) {}
 
-  constructor(private router: Router) {}
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId) && this.auth.estaAutenticado()) {
+      void this.router.navigate(['/dashboard']);
+    }
+  }
 
   entrar(): void {
+    this.tentouEnviar = true;
     this.erro = '';
 
-    const encontrado = this.usuarios.find(
-      u =>
-        u.usuario === this.usuario.trim() &&
-        u.senha === this.senha
-    );
-
-    if (!encontrado) {
-      this.erro = 'Usuário ou senha incorretos.';
+    const resultado = this.auth.entrar(this.usuario, this.senha);
+    if (!resultado.ok) {
+      this.erro = resultado.erro;
       return;
     }
 
-    sessaoSet(
-      'usuarioLogado',
-      JSON.stringify({
-        usuario: encontrado.usuario,
-        nome: encontrado.nome,
-        cargo: encontrado.cargo
-      })
-    );
-
-    this.router.navigate(['/dashboard']);
+    void this.router.navigate(['/dashboard']);
   }
 }

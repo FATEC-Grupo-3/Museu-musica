@@ -1,0 +1,44 @@
+.mm-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.mm-banners:empty {
+  display: none;
+}
+
+.mm-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--mm-radius-sm);
+  font-size: 0.88rem;
+  border: 1px solid transparent;
+}
+
+.mm-alert-loading {
+  background: var(--mm-blue-soft);
+  color: var(--mm-blue);
+  border-color: var(--mm-blue-border);
+}
+
+.mm-alert-danger {
+  background: var(--mm-danger-bg);
+  color: var(--mm-danger);
+  border-color: var(--mm-danger-border);
+}
+
+.mm-alert-success {
+  background: var(--mm-success-bg);
+  color: var(--mm-success);
+  border-color: var(--mm-success-border);
+}
+
+.mm-alert-warning {
+  background: var(--mm-gold-light);
+  color: #6b4f13;
+  border-color: var(--mm-gold-border);
+}

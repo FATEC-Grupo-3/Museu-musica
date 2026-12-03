@@ -70,10 +70,14 @@
               "buildTarget": "museumusica:build:production"
             },
             "development": {
-              "buildTarget": "museumusica:build:development"
+              "buildTarget": "museumusica:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"

@@ -1,0 +1,26 @@
+.mm-confirm-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.mm-confirm-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--mm-danger-bg);
+  color: var(--mm-danger);
+  border: 1px solid var(--mm-danger-border);
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.mm-confirm-body {
+  margin: 0;
+  color: var(--mm-text);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}

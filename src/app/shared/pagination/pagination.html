@@ -1,0 +1,38 @@
+<div class="mm-pagination no-print" *ngIf="totalItens > 0">
+  <span class="mm-pagination-info">
+    Exibindo <strong>{{ inicioRegistro }}–{{ fimRegistro }}</strong> de <strong>{{ totalItens }}</strong> registros
+  </span>
+
+  <nav class="mm-pagination-controls" aria-label="Paginação" *ngIf="totalPaginas > 1">
+    <button
+      type="button"
+      class="mm-page-btn"
+      [disabled]="paginaAtual <= 1"
+      (click)="irPara(paginaAtual - 1)"
+      aria-label="Página anterior"
+    >
+      <i class="bi bi-chevron-left"></i>
+    </button>
+
+    <button
+      type="button"
+      class="mm-page-btn"
+      *ngFor="let p of paginasVisiveis"
+      [class.is-active]="p === paginaAtual"
+      (click)="irPara(p)"
+      [attr.aria-current]="p === paginaAtual ? 'page' : null"
+    >
+      {{ p }}
+    </button>
+
+    <button
+      type="button"
+      class="mm-page-btn"
+      [disabled]="paginaAtual >= totalPaginas"
+      (click)="irPara(paginaAtual + 1)"
+      aria-label="Próxima página"
+    >
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </nav>
+</div>
